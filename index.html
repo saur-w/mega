@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Bolão da Virada</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Bolão do Bilhão 2026</title>
 <meta name="claude:search" content="Página de bolão da Mega da Virada. O grupo cadastra participantes e cotas, cada pessoa marca seus números num volante de 1 a 60 e a página gera os jogos dentro do valor arrecadado. Também copia a lista para o grupo e confere o resultado. Visual de volante de loteria em verde, com marcas de caneta azul.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -35,7 +35,7 @@ nav{display:flex;overflow-x:auto;gap:4px}
 nav button{flex:none;border:0;border-radius:6px 6px 0 0;color:#fff}nav [aria-current]{background:var(--bg);color:var(--ink)}
 @media(max-width:640px){.top{grid-template-columns:1fr}nav button{padding-inline:11px}}
 </style>
-<header><div class="w"><div class="top"><div><h1 id="nome">Bolão da Virada</h1><p id="sub">Mega da Virada 2026</p><div class="figs" id="figs"></div></div>
+<header><div class="w"><div class="top"><div><h1 id="nome">Bolão do Bilhão 2026</h1><p id="sub">Mega da Virada 2026</p><div class="figs" id="figs"></div></div>
 <div class="paper"><p id="volt">Os números da família</p><div class="vol" id="heat"></div></div></div>
 <nav id="nav" aria-label="Seções"></nav></div></header>
 <style>
@@ -67,7 +67,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
  pl=(n,s,p)=>n+' '+(n===1?s:p||s+'s'),C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)},
  custo=n=>6*C(n,6),TAM=[10,9,8,7,6],FIM=Date.UTC(2027,0,1,1),N60=Array.from({length:60},(_,i)=>i+1),
  mem={get(k){try{return localStorage.getItem('bolao-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('bolao-'+k,v)}catch{}}};
-const BASE={nome:'Bolão da Virada',cota:50,max:6,fechado:false,jogos:[],feitos:[],sorteio:[]};
+const BASE={nome:'Bolão do Bilhão 2026',cota:50,max:6,fechado:false,jogos:[],feitos:[],sorteio:[]};
 let db,adm=false,cfg={...BASE},ps=[],tab='palpites',sel=null,pick=[],comp=null,preset='misto',draw=null,arm='',premio='',erro='';
 
 // ---------- onde os dados ficam ----------
