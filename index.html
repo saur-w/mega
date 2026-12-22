@@ -1,718 +1,216 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tavares e Agregados - Mega da Virada 2025</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-</head>
-<body class="bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 min-h-screen p-4">
-    <div id="root"></div>
-    
-    <script>
-    const { useState, useEffect, createElement: e } = React;
-    const { createRoot } = ReactDOM;
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Bolão da Virada</title>
+<meta name="claude:search" content="Página de bolão da Mega da Virada. O grupo cadastra participantes e cotas, cada pessoa marca seus números num volante de 1 a 60 e a página gera os jogos dentro do valor arrecadado. Também copia a lista para o grupo e confere o resultado. Visual de volante de loteria em verde, com marcas de caneta azul.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#0a6b3d,#06331f);--bg:light-dark(#fff,#0b1a13);--ink:light-dark(#10261b,#e9f3ed);--soft:light-dark(#4b6156,#a3b9ad);--line:light-dark(#b9d8c7,#2a4a3a);--print:light-dark(#0a6b3d,#6fd3a0);--tint:light-dark(#e9f5ee,#12291e);--pen:light-dark(#1d3fd1,#5b7cff);--bad:light-dark(#b3261e,#ff9d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px}h3{font-size:21px}p{margin:0;max-width:66ch}
+.w{max-width:1120px;margin:auto;padding-inline:16px}.soft{color:var(--soft)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--print);background:none;color:var(--print);border-radius:6px;font-weight:600;cursor:pointer}
+button.go{background:var(--pen);border-color:var(--pen);color:light-dark(#fff,#07102e)}button.x{border-color:transparent;color:var(--bad);padding-inline:10px}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pen);flex:none}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:#fff;padding:28px 0 0}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding-bottom:28px}
+.top p{color:#d5eee0}.figs{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:22px}.figs .big{font-size:36px;display:block}
+.paper{background:var(--bg);color:var(--ink);border-radius:8px;padding:14px}
+.top .paper p{color:var(--soft);font-size:14px;margin-bottom:10px}
+.vol{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.vol>*{display:grid;place-items:center;aspect-ratio:1;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:5px;color:var(--print);font:600 clamp(13px,2.4vw,17px)/1 "Barlow Condensed",sans-serif;position:relative}
+.vol .on{background:var(--pen);border-color:var(--pen);color:light-dark(#fff,#07102e)}
+.vol i{position:absolute;right:2px;bottom:1px;font:600 10px/1 Barlow}
+nav{display:flex;overflow-x:auto;gap:4px}
+nav button{flex:none;border:0;border-radius:6px 6px 0 0;color:#fff}nav [aria-current]{background:var(--bg);color:var(--ink)}
+@media(max-width:640px){.top{grid-template-columns:1fr}nav button{padding-inline:11px}}
+</style>
+<header><div class="w"><div class="top"><div><h1 id="nome">Bolão da Virada</h1><p id="sub">Mega da Virada 2026</p><div class="figs" id="figs"></div></div>
+<div class="paper"><p id="volt">Os números da família</p><div class="vol" id="heat"></div></div></div>
+<nav id="nav" aria-label="Seções"></nav></div></header>
+<style>
+main{padding-block:28px 64px}section{margin-bottom:40px}section>h2{margin-bottom:6px}section>p{margin-bottom:16px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+.p{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--line);padding:12px 0}
+.p strong{display:block;font-size:18px;font-weight:600}
+.n{display:inline-flex;flex-wrap:wrap;gap:4px}.n b{font:700 17px/1 "Barlow Condensed",sans-serif;background:var(--tint);color:var(--print);padding:6px 7px;border-radius:4px;min-width:31px;text-align:center}.n .on{background:var(--pen);color:light-dark(#fff,#07102e)}
+.adm{display:grid;grid-template-columns:minmax(0,1fr) 76px auto auto;gap:8px;align-items:center;border-top:1.5px solid var(--line);padding:8px 0}
+.adm label,.g label{display:flex;gap:7px;align-items:center}
+.g{display:flex;gap:12px;align-items:center;border-top:1.5px solid var(--line);padding:9px 0}.g>span:first-child{width:34px;color:var(--soft);font-size:14px;flex:none}.g .n{flex:1}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.f3 label,.fl{display:block;font-weight:500}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}.opt button{text-align:left;padding:12px 14px;color:var(--ink);border-color:var(--line)}.opt [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}.opt span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.sum{background:var(--tint);padding:14px;border-radius:6px;margin-block:14px}
+.res{background:var(--field);color:#fff;padding:20px;border-radius:8px;margin-block:16px}
+.note{background:var(--tint);padding:10px 14px;border-radius:6px;margin-bottom:20px}
+dialog{border:0;border-radius:10px;padding:18px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04150cbb}
+dialog .vol{gap:5px;margin-block:14px}@media(max-width:480px){dialog .vol{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;max-width:92vw;z-index:9}#toast:empty{display:none}
+@media(max-width:480px){.adm{grid-template-columns:minmax(0,1fr) 70px}.adm label{min-height:44px}}
+</style>
+<main class="w" id="app"><p class="soft">Carregando o bolão…</p></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
+ dd=n=>String(n).padStart(2,'0'),rs=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}),
+ pl=(n,s,p)=>n+' '+(n===1?s:p||s+'s'),C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)},
+ custo=n=>6*C(n,6),TAM=[10,9,8,7,6],FIM=Date.UTC(2027,0,1,1),N60=Array.from({length:60},(_,i)=>i+1),
+ mem={get(k){try{return localStorage.getItem('bolao-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('bolao-'+k,v)}catch{}}};
+const BASE={nome:'Bolão da Virada',cota:50,max:6,fechado:false,jogos:[],feitos:[],sorteio:[]};
+let db,adm=false,cfg={...BASE},ps=[],tab='palpites',sel=null,pick=[],comp=null,preset='misto',draw=null,arm='',premio='',erro='';
 
-    const SUPABASE_URL = 'https://pyhkhudqlbimkowvqtxe.supabase.co'; 
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5aGtodWRxbGJpbWtvd3ZxdHhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5NTQxMzIsImV4cCI6MjA4MjUzMDEzMn0.ifgPFlRb9LHZHq3_H2sHMPY7wSpvRXDtaJikI0U86eE';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ---------- onde os dados ficam ----------
+const dividir=o=>({cfg:o.config||{},ps:Object.entries(o).filter(([k])=>k!=='config').map(([id,d])=>({...d,id}))});
+async function abrir(){
+ if(window.claude?.use){
+  const d=await claude.use('db');if(!d)throw Error('banco');adm=true;
+  return{async ler(){const s=await d.collection('bolao').get();return dividir(Object.fromEntries(s.docs.map(x=>[x.id,x.data()])))},
+   async por(id,patch){const r=d.doc('bolao/'+id);if(!patch)return r.delete();(await r.get()).exists?await r.update(patch):await r.set(patch)},
+   palpite(id,nums){return this.por(id,{nums})}}}
+ const B=window.BOLAO||{};
+ if(B.url){
+  const rpc=async(f,b)=>{const r=await fetch(B.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:B.key,'Content-Type':'application/json'},body:JSON.stringify(b)});
+   if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||'rede');const t=await r.text();return t?JSON.parse(t):null};
+  const h=decodeURIComponent(location.hash.slice(1));if(h){mem.set('cod',h);history.replaceState(null,'',location.pathname)}
+  let cod=mem.get('cod')||'',senha='';
+  return{remoto:true,ler:async()=>dividir(await rpc('bolao_ler',{codigo:cod})),codigo(c){cod=c;mem.set('cod',c)},
+   async entrar(s){await rpc('bolao_admin',{senha:s});senha=s},por:(pid,patch)=>rpc('bolao_admin',{senha,pid,patch}),
+   palpite:(pid,nums)=>adm?rpc('bolao_admin',{senha,pid,patch:{nums}}):rpc('bolao_palpite',{codigo:cod,pid,nums})}}
+ adm=true;const L=()=>JSON.parse(mem.get('dados')||'{}'),S=o=>mem.set('dados',JSON.stringify(o));
+ return{local:true,ler:async()=>dividir(L()),async por(id,p){const o=L();if(p)o[id]={...o[id],...p};else delete o[id];S(o)},palpite(id,nums){return this.por(id,{nums})}}
+}
+const MSG={codigo:'Código da família errado.',senha:'Senha errada.',fechado:'Os palpites já foram fechados.',numeros:'Esses números não são válidos.',participante:'Esse participante foi removido.'};
+let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
+const falha=e=>toast(MSG[e.message]||'Não consegui salvar. Confira a internet e tente de novo.');
+async function carregar(){const r=await db.ler();cfg={...BASE,...r.cfg};ps=r.ps.sort((a,b)=>(a.ordem||0)-(b.ordem||0)||a.nome.localeCompare(b.nome,'pt-BR'))}
+let fila=Promise.resolve();
+function salvar(f,ok){const r=fila.then(async()=>{try{await f();await carregar();if(ok)toast(ok);return true}catch(e){falha(e);return false}finally{render()}});fila=r;return r}
 
-    const SENHA_ACESSO = '2025';
-    const VALOR_TOTAL_BOLAO = 840.00;
-    const PARTICIPANTES_INICIAIS = [
-        { id: 1, nome: "Sara Santana", cotas: 3, valorPago: 45.00, numeros: [] },
-        { id: 2, nome: "Cida Regoso", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 3, nome: "Paula & Mion", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 4, nome: "Bia Rowies", cotas: 1, valorPago: 15.00, numeros: [] },
-        { id: 5, nome: "Carolzinha Bonitatibus", cotas: 1, valorPago: 15.00, numeros: [] },
-        { id: 6, nome: "Cris Rowies", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 7, nome: "Malu Souto", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 8, nome: "Jose Vicente", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 9, nome: "Rosely Ber", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 10, nome: "Juliana Regoso", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 11, nome: "Julia Rowies", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 12, nome: "Cida Pires", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 13, nome: "Ju & Anna", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 14, nome: "Mariana Granha", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 15, nome: "Marcia Teixeira", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 16, nome: "Mariana & Marcellus", cotas: 4, valorPago: 60.00, numeros: [] },
-        { id: 17, nome: "Ricardo Granha", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 18, nome: "Cecilia & Sérgio", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 19, nome: "Adriana", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 20, nome: "André & Ju", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 21, nome: "Estela Souto", cotas: 4, valorPago: 60.00, numeros: [] },
-        { id: 22, nome: "Fatima", cotas: 1, valorPago: 15.00, numeros: [] },
-        { id: 23, nome: "Leticia", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 24, nome: "Marcus & Gabs", cotas: 4, valorPago: 60.00, numeros: [] },
-        { id: 25, nome: "Alana & Pedro", cotas: 2, valorPago: 30.00, numeros: [] },
-        { id: 26, nome: "Erica & William", cotas: 2, valorPago: 30.00, numeros: [] },
-    ];
-    
-    function App() {
-        const [logado, setLogado] = useState(false);
-        const [senhaInput, setSenhaInput] = useState('');
-        const [pagina, setPagina] = useState('home');
-        const [participantes, setParticipantes] = useState([]);
-        const [participanteSelecionado, setParticipanteSelecionado] = useState(null);
-        const [numerosEscolhidos, setNumerosEscolhidos] = useState([]);
-        const [estrategia, setEstrategia] = useState('hibrida-b');
-        const [apostas, setApostas] = useState([]);
-        const [aprovacoes, setAprovacoes] = useState([]);
-        const [nomeAprovacao, setNomeAprovacao] = useState('');
-        const [sugestoes, setSugestoes] = useState([]);
-        const [novaSugestao, setNovaSugestao] = useState('');
-        
-        // Novos estados para conferência
-        const [numerosSorteados, setNumerosSorteados] = useState([]);
-        const [resultados, setResultados] = useState(null);
+// ---------- contas ----------
+const cotas=()=>ps.reduce((s,p)=>s+(+p.cotas||0),0),total=()=>cotas()*cfg.cota,
+ votos=()=>{const v={};ps.forEach(p=>(p.nums||[]).forEach(n=>v[n]=(v[n]||0)+1));return v};
+function montar(tipo,v){const c={10:0,9:0,8:0,7:0,6:0};
+ if(tipo==='grandes')for(const n of TAM){c[n]=Math.floor(v/custo(n));v-=c[n]*custo(n)}
+ if(tipo==='misto'){const g=[10,9,8].find(n=>custo(n)<=v/2);if(g){c[g]=1;v-=custo(g)}c[7]=Math.floor(v/42);v-=c[7]*42;c[6]=Math.floor(v/6)}
+ if(tipo==='simples')c[6]=Math.floor(v/6);return c}
+const custoC=c=>TAM.reduce((s,n)=>s+c[n]*custo(n),0),qtd=c=>TAM.reduce((s,n)=>s+c[n],0);
+// Cada numero entra na proporcao dos votos que recebeu; nenhum jogo repete ou cabe dentro de outro.
+function gerar(c,v){const pool=Object.keys(v).map(Number),uso={},out=[];
+ for(const n of TAM)for(let q=0;q<c[n];q++){let g;
+  for(let t=0;t<200;t++){
+   const k=pool.map(x=>[((uso[x]||0)+Math.random()*(1+t/4))/v[x],x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+   g=k.slice(0,t>120?n-1:n);while(g.length<n){const r=1+Math.floor(Math.random()*60);if(!g.includes(r))g.push(r)}
+   if(!out.some(h=>g.every(x=>h.includes(x))))break}
+  g.sort((a,b)=>a-b).forEach(x=>uso[x]=(uso[x]||0)+1);out.push(g)}
+ return out}
+function premios(g){const k=g.filter(n=>cfg.sorteio.includes(n)).length,f=g.length-k;return{k,sena:C(k,6),quina:C(k,5)*C(f,1),quadra:C(k,4)*C(f,2)}}
 
-        const carregarDados = async () => {
-            try {
-                const { data, error } = await supabaseClient
-                    .from('bolao_data')
-                    .select('content')
-                    .eq('id', 'estado_geral')
-                    .single();
-                
-                if (error && error.code !== 'PGRST116') {
-                    console.error("Erro ao carregar:", error);
-                }
-                
-                if (data?.content) {
-                    const c = data.content;
-                    setParticipantes(c.participantes || PARTICIPANTES_INICIAIS);
-                    setApostas(c.apostas || []);
-                    setEstrategia(c.estrategia || 'hibrida-b');
-                    setAprovacoes(c.aprovacoes || []);
-                    setSugestoes(c.sugestoes || []);
-                    // Só atualiza números sorteados se ainda não tiver resultado sendo exibido
-                    if (!resultados && c.numerosSorteados) {
-                        setNumerosSorteados(c.numerosSorteados);
-                    }
-                } else {
-                    setParticipantes(PARTICIPANTES_INICIAIS);
-                }
-            } catch (err) {
-                console.error("Erro catch:", err);
-                setParticipantes(PARTICIPANTES_INICIAIS);
-            }
-        };
+// ---------- telas ----------
+const bolas=(a,on=[])=>`<span class="n">${a.map(n=>`<b class="${on.includes(n)?'on':''}">${dd(n)}</b>`).join('')}</span>`;
+const TABS={palpites:'Palpites',jogos:'Jogos',conferir:'Conferir',organizar:'Organizar'};
+const T={
+palpites(){const f=ps.filter(p=>!p.nums?.length).length;
+ return`<section><h2>${cfg.fechado?'Palpites fechados':'Toque no seu nome e marque seus números'}</h2><p class="soft">${!ps.length?'Ninguém cadastrado ainda. Comece pela aba Organizar.':cfg.fechado?'Os jogos já foram gerados.':f?`Até ${cfg.max} números por participante. ${f===1?'Falta 1 pessoa':`Faltam ${f} pessoas`}.`:'Todo mundo já escolheu.'}</p>
+ <div class="list">${ps.map(p=>`<div class="p"><div><strong>${esc(p.nome)}</strong><span class="soft">${pl(+p.cotas,'cota')}, ${rs(p.cotas*cfg.cota)}</span>${p.nums?.length?`<div style="margin-top:6px">${bolas(p.nums)}</div>`:''}</div>${cfg.fechado?'':`<button data-a="abrir" data-v="${esc(p.id)}" aria-label="${p.nums?.length?'Trocar':'Escolher'} números de ${esc(p.nome)}">${p.nums?.length?'Trocar':'Escolher'}</button>`}</div>`).join('')}</div></section>`},
+jogos(){const J=cfg.jogos;if(!J.length)return`<section><h2>Os jogos ainda não saíram</h2><p class="soft">Eles aparecem aqui depois que os palpites fecharem.</p></section>`;
+ const v=votos(),us=new Set(J.flat()),tem=Object.keys(v).filter(n=>us.has(+n)).length;
+ return`<section><h2>${pl(J.length,'jogo')}, ${rs(J.reduce((s,g)=>s+custo(g.length),0))}</h2><p class="soft">${tem} dos ${Object.keys(v).length} números escolhidos pela família entraram.${adm?` Marque cada jogo conforme registrar na Caixa: ${cfg.feitos.length} de ${J.length}.`:''}</p>
+ <div class="row" style="margin-bottom:18px"><button class="go" data-a="copiar">Copiar lista para o grupo</button></div>
+ ${TAM.filter(n=>J.some(g=>g.length===n)).map(n=>`<h3 style="margin:22px 0 8px">${n} números, ${rs(custo(n))} cada</h3><div class="list">${J.map((g,i)=>g.length!==n?'':`<div class="g"><span>${i+1}</span>${bolas(g,cfg.sorteio)}${adm?`<label><input type="checkbox" id="f${i}" data-c="feito" data-v="${i}" aria-label="Jogo ${i+1} registrado" ${cfg.feitos.includes(i)?'checked':''}></label>`:''}</div>`).join('')}</div>`).join('')}</section>`},
+conferir(){const s=cfg.sorteio;let r='';
+ if(s.length===6&&cfg.jogos.length){const R=cfg.jogos.map((g,i)=>({g,i,...premios(g)})),t=k=>R.reduce((a,x)=>a+x[k],0),w=R.filter(x=>x.k>3).sort((a,b)=>b.k-a.k);
+  r=`<div class="res"><p class="big" style="font-size:34px">${t('sena')?'Deu sena!':w.length?`${[t('quina')&&pl(t('quina'),'quina'),t('quadra')&&pl(t('quadra'),'quadra')].filter(Boolean).join(' e ')}`:'Não foi dessa vez'}</p><p>${w.length?'Confirme no comprovante e no site da Caixa antes de comemorar.':`O melhor jogo fez ${pl(Math.max(...R.map(x=>x.k)),'acerto')}.`}</p></div>
+  ${w.map(x=>`<div class="g"><span>${x.i+1}</span>${bolas(x.g,s)}<strong>${x.k} acertos</strong></div>`).join('')}
+  ${w.length?`<label class="fl" style="margin:20px 0;max-width:320px">Prêmio total recebido (R$)<input id="premio" inputmode="decimal" value="${esc(premio)}" data-i="premio"></label><div id="rateio">${rateio()}</div>`:''}`}
+ const d=draw||s;
+ return`<section><h2>Conferir o resultado</h2><p class="soft">Sorteio em 1º de janeiro de 2027, às 11h.</p>${s.length===6?`<div>${bolas(s,s)}</div>`:''}${r}
+ ${adm&&(s.length!==6||draw)?`<p style="margin:16px 0 8px">Marque os 6 números sorteados (${d.length} de 6).</p><div class="vol" style="max-width:520px">${N60.map(n=>`<button id="s${n}" data-a="sorteado" data-v="${n}" aria-pressed="${d.includes(n)}" class="${d.includes(n)?'on':''}">${dd(n)}</button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="go" data-a="conferir" ${d.length===6?'':'disabled'}>Conferir jogos</button></div>`:adm?'<div class="row" style="margin-top:16px"><button data-a="corrigir">Corrigir números</button></div>':''}</section>`},
+organizar(){if(!adm)return`<section><h2>Área de quem organiza</h2><p class="soft">Participantes, cotas e geração dos jogos.</p><form data-f="senha" class="row" style="max-width:420px"><input id="senha" type="password" autocomplete="current-password" aria-label="Senha" placeholder="Senha" style="flex:1"><button class="go">Entrar</button></form></section>`;
+ comp=comp||montar(preset,total());const cc=custoC(comp),v=votos(),np=Object.keys(v).length,pago=ps.filter(p=>p.pago).reduce((s,p)=>s+p.cotas*cfg.cota,0),ruim=cc>total()||!qtd(comp)||np<6;
+ return`<section><h2>Participantes</h2><p class="soft">${rs(pago)} recebidos de ${rs(total())}.</p>
+ ${ps.map(p=>`<div class="adm"><input id="n-${esc(p.id)}" data-c="nome" data-v="${esc(p.id)}" value="${esc(p.nome)}" aria-label="Nome"><input id="c-${esc(p.id)}" type="number" min="1" max="99" data-c="cotas" data-v="${esc(p.id)}" value="${+p.cotas}" aria-label="Cotas de ${esc(p.nome)}"><label><input type="checkbox" id="g-${esc(p.id)}" data-c="pago" data-v="${esc(p.id)}" ${p.pago?'checked':''}>Pagou</label><button class="x" data-a="tirar" data-v="${esc(p.id)}">${arm===p.id?'Confirmar':'Remover'}</button></div>`).join('')}
+ <form data-f="add" style="margin-top:18px"><label class="fl">Adicionar pessoas, uma por linha. Para mais de uma cota, escreva o número depois da vírgula.<textarea id="novos" rows="3" placeholder="Maria&#10;João e Ana, 2"></textarea></label><div class="row" style="margin-top:10px"><button class="go">Adicionar</button><button type="button" data-a="lembrar">Copiar lembrete para o grupo</button></div></form></section>
+ <section><h2>Regras do bolão</h2><div class="f3" style="margin-top:12px"><label>Nome<input id="r-nome" data-c="cfg" data-v="nome" value="${esc(cfg.nome)}"></label><label>Valor da cota (R$)<input id="r-cota" type="number" min="1" step="any" data-c="cfg" data-v="cota" value="${+cfg.cota}"></label><label>Números por pessoa<input id="r-max" type="number" min="1" max="20" data-c="cfg" data-v="max" value="${+cfg.max}"></label></div></section>
+ <section><h2>Gerar os jogos</h2><p class="soft">Números mais votados entram em mais jogos e nenhum jogo se repete. Gastando o mesmo valor, a chance de sena é igual nos três formatos. Muda a quantidade de jogos para registrar.</p>
+ <div class="opt">${[['misto','Misto'],['grandes','Poucos e grandes'],['simples','Só jogos simples']].map(([k,t])=>{const m=montar(k,total());return`<button data-a="preset" data-v="${k}" aria-pressed="${preset===k}">${t}<span>${pl(qtd(m),'jogo')}, ${rs(custoC(m))}</span></button>`}).join('')}</div>
+ <div class="f3">${[6,7,8,9,10].map(n=>`<label>${n} números (${rs(custo(n))})<input id="q${n}" type="number" min="0" max="999" data-c="comp" data-v="${n}" value="${comp[n]}"></label>`).join('')}</div>
+ <div class="sum"><strong>${pl(qtd(comp),'jogo')}, ${rs(cc)} de ${rs(total())}.</strong> ${cc>total()?`Passou ${rs(cc-total())} do arrecadado.`:`Sobram ${rs(total()-cc)}.`} ${np<6?`A família escolheu ${pl(np,'número')} até agora; preciso de pelo menos 6.`:qtd(comp)&&!(cc>total())?`Chance de sena: 1 em ${Math.round(50063860/(cc/6)).toLocaleString('pt-BR')}.`:''}</div>
+ <div class="row"><button class="go" data-a="gerar" ${ruim?'disabled':''}>${arm==='gerar'?'Confirmar e substituir os jogos':cfg.jogos.length?'Gerar de novo':'Fechar palpites e gerar'}</button>${cfg.fechado?`<button data-a="reabrir">${arm==='reabrir'?'Confirmar e apagar os jogos':'Reabrir palpites'}</button>`:''}</div></section>
+ <section><h2>Cópia de segurança</h2><p class="soft">Copie para guardar ou para levar o bolão para outro endereço desta página.</p><textarea id="bkp" rows="2" aria-label="Cópia para restaurar" placeholder="Cole aqui uma cópia para restaurar"></textarea><div class="row" style="margin-top:10px"><button data-a="bkp">Copiar dados</button><button data-a="restaurar">${arm==='restaurar'?'Confirmar restauração':'Restaurar'}</button></div></section>`}};
+function rateio(){let s=premio.replace(/[^\d.,]/g,'');s=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s.replace(/\.(?=\d{3}(\D|$))/g,'');const v=+s;
+ return v>0&&cotas()?`<p style="margin-bottom:8px">Cada cota recebe ${rs(v/cotas())}.</p><div class="list">${ps.map(p=>`<div class="p"><span>${esc(p.nome)}</span><strong>${rs(v/cotas()*p.cotas)}</strong></div>`).join('')}</div>`:''}
+function volante(){const p=ps.find(x=>x.id===sel);if(!p)return $('dlg').close();
+ $('dlg').innerHTML=`<h2 id="dt">${esc(p.nome)}</h2><p class="soft">${pick.length} de ${cfg.max} números marcados</p><div class="vol">${N60.map(n=>`<button id="k${n}" data-a="marca" data-v="${n}" aria-pressed="${pick.includes(n)}" class="${pick.includes(n)?'on':''}">${dd(n)}</button>`).join('')}</div>
+ <div class="row"><button class="go" data-a="salvar" ${pick.length||p.nums?.length?'':'disabled'}>Salvar números</button><button data-a="surpresa">Surpresinha</button><button data-a="fechar">Cancelar</button></div>`}
+function render(){const foco=document.activeElement?.id,rasc={};['novos','bkp','senha'].forEach(i=>{if($(i))rasc[i]=$(i).value});
+ $('nome').textContent=cfg.nome;document.title=cfg.nome;const v=votos(),h=FIM-Date.now(),dias=Math.floor(h/864e5);
+ $('sub').textContent=h>0?`Mega da Virada 2026. Apostas até 31 de dezembro, às 22h${dias>0?` (${dias===1?'falta 1 dia':`faltam ${dias} dias`})`:' (é hoje!)'}.`:'Mega da Virada 2026. Apostas encerradas.';
+ $('figs').innerHTML=[[rs(total()),'no bolão'],[ps.length,'participantes'],[`${ps.filter(p=>p.nums?.length).length}/${ps.length}`,'já escolheram']].map(a=>`<div><span class="big">${a[0]}</span>${a[1]}</div>`).join('');
+ const nv=Object.keys(v).length;$('volt').textContent=nv?`Os números da família: ${nv} de 60 escolhidos`:'Aqui aparecem os números que a família escolher';
+ $('heat').innerHTML=N60.map(n=>`<span class="${v[n]?'on':''}">${dd(n)}${v[n]>1?`<i>${v[n]}×</i>`:''}</span>`).join('');
+ $('nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button id="t-${k}" data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}>${t}</button>`).join('');
+ $('app').innerHTML=(db?.local?'<p class="note">Banco ainda não conectado: por enquanto tudo fica salvo só neste aparelho.</p>':'')+T[tab]();
+ for(const i in rasc)if($(i))$(i).value=rasc[i];if(foco&&$(foco)&&!$('dlg').open)$(foco).focus({preventScroll:true})}
+function porta(){$('app').innerHTML=`<section><h2>${erro==='codigo'?'Digite o código da família':'Não consegui abrir o bolão'}</h2><p class="soft">${erro==='codigo'?'Quem organiza manda o código no grupo.':'Confira a internet e tente de novo.'}</p>${erro==='codigo'?'<form data-f="codigo" class="row" style="max-width:420px"><input id="codigo" aria-label="Código da família" style="flex:1"><button class="go">Entrar</button></form>':'<button data-a="tentar">Tentar de novo</button>'}</section>`}
 
-        useEffect(() => {
-            carregarDados();
-            // Removido o refresh automático para não interferir na conferência
-        }, []);
-
-        const syncSnapshot = async (overrides = {}) => {
-            const snapshot = {
-                participantes, apostas, estrategia, aprovacoes, sugestoes, numerosSorteados,
-                ...overrides
-            };
-            
-            try {
-                const { error } = await supabaseClient
-                    .from('bolao_data')
-                    .upsert({ 
-                        id: 'estado_geral', 
-                        content: snapshot,
-                        updated_at: new Date().toISOString()
-                    });
-                
-                if (error) {
-                    console.error("Erro sync:", error);
-                    return false;
-                }
-                return true;
-            } catch (err) {
-                console.error("Erro catch sync:", err);
-                return false;
-            }
-        };
-        
-        const fazerLogin = () => senhaInput === SENHA_ACESSO ? setLogado(true) : alert('Senha incorreta!');
-        
-        const abrirEscolhaNumeros = (p) => { 
-            setParticipanteSelecionado(p); 
-            setNumerosEscolhidos(p.numeros || []); 
-        };
-
-        const salvarNumeros = async () => {
-            if (numerosEscolhidos.length === 0) return alert('Escolha pelo menos 1 número!');
-            
-            const novosParticipantes = participantes.map(p => 
-                p.id === participanteSelecionado.id ? {...p, numeros: numerosEscolhidos} : p
-            );
-
-            const sucesso = await syncSnapshot({ participantes: novosParticipantes });
-            
-            if (sucesso) {
-                setParticipantes(novosParticipantes);
-                alert('Números salvos! ✅');
-                setParticipanteSelecionado(null);
-                setNumerosEscolhidos([]);
-            } else {
-                alert('Erro ao salvar. Tente novamente.');
-            }
-        };
-
-        const toggleNumero = (num) => {
-            if (numerosEscolhidos.includes(num)) setNumerosEscolhidos(numerosEscolhidos.filter(n => n !== num));
-            else if (numerosEscolhidos.length < 6) setNumerosEscolhidos([...numerosEscolhidos, num].sort((a,b) => a-b));
-        };
-
-        const toggleNumeroSorteado = (num) => {
-            if (numerosSorteados.includes(num)) {
-                setNumerosSorteados(numerosSorteados.filter(n => n !== num));
-            } else if (numerosSorteados.length < 6) {
-                setNumerosSorteados([...numerosSorteados, num].sort((a,b) => a-b));
-            }
-        };
-
-        const conferirResultado = async () => {
-            if (numerosSorteados.length !== 6) {
-                return alert('Selecione exatamente 6 números sorteados!');
-            }
-
-            const resultadosProcessados = apostas.map((aposta, idx) => {
-                const acertos = aposta.nums.filter(n => numerosSorteados.includes(n)).length;
-                let premio = '';
-                if (acertos === 6) premio = 'SENA';
-                else if (acertos === 5) premio = 'QUINA';
-                else if (acertos === 4) premio = 'QUADRA';
-                
-                return {
-                    numero: idx + 1,
-                    tipo: aposta.tipo,
-                    numeros: aposta.nums,
-                    acertos,
-                    premio
-                };
-            });
-
-            setResultados(resultadosProcessados);
-            await syncSnapshot({ numerosSorteados });
-        };
-
-        const limparConferencia = async () => {
-            setNumerosSorteados([]);
-            setResultados(null);
-            await syncSnapshot({ numerosSorteados: [] });
-        };
-
-        const todosNumeros = () => {
-            const nums = [];
-            participantes.forEach(p => p.numeros && nums.push(...p.numeros));
-            return [...new Set(nums)].sort((a,b) => a-b);
-        };
-
-        const gerarApostas = async () => {
-            const pool = todosNumeros();
-            if (pool.length < 6) return alert('Mínimo 6 números!');
-            const resultado = [];
-            const sortear = (qt) => {
-                const nums = [], temp = [...pool];
-                while (nums.length < qt && temp.length > 0) {
-                    const i = Math.floor(Math.random() * temp.length);
-                    nums.push(temp[i]);
-                    temp.splice(i, 1);
-                }
-                while (nums.length < qt) {
-                    const n = Math.floor(Math.random() * 60) + 1;
-                    if (!nums.includes(n)) nums.push(n);
-                }
-                return nums.sort((a,b) => a-b);
-            };
-            if (estrategia === 'hibrida-a') {
-                resultado.push({tipo: '9 números', nums: sortear(9), custo: 252});
-                resultado.push({tipo: '7 números', nums: sortear(7), custo: 35}, {tipo: '7 números', nums: sortear(7), custo: 35});
-                for (let i=0; i<10; i++) resultado.push({tipo: '6 números', nums: sortear(6), custo: 5});
-            } else {
-                resultado.push({tipo: '9 números', nums: sortear(9), custo: 252});
-                for (let i=0; i<5; i++) resultado.push({tipo: '7 números', nums: sortear(7), custo: 35});
-                for (let i=0; i<16; i++) resultado.push({tipo: '6 números', nums: sortear(6), custo: 5});
-            }
-            
-            const sucesso = await syncSnapshot({ apostas: resultado, estrategia });
-            if (sucesso) {
-                setApostas(resultado);
-                alert('Apostas geradas! ✅');
-            }
-        };
-
-        const aprovar = async () => {
-            if (!nomeAprovacao.trim()) return alert('Digite seu nome!');
-            if (aprovacoes.includes(nomeAprovacao.trim())) return alert('Você já aprovou!');
-            const novas = [...aprovacoes, nomeAprovacao.trim()];
-            
-            const sucesso = await syncSnapshot({ aprovacoes: novas });
-            if (sucesso) {
-                setAprovacoes(novas);
-                setNomeAprovacao('');
-                alert('Aprovação registrada! ✅');
-            }
-        };
-
-        const adicionarSugestao = async () => {
-            if (!novaSugestao.trim()) return alert('Digite uma sugestão!');
-            const nome = prompt('Seu nome:');
-            if (!nome) return;
-            const nova = {nome, sugestao: novaSugestao, data: new Date().toLocaleString()};
-            const novas = [...sugestoes, nova];
-            
-            const sucesso = await syncSnapshot({ sugestoes: novas });
-            if (sucesso) {
-                setSugestoes(novas);
-                setNovaSugestao('');
-                alert('Sugestão enviada! ✅');
-            }
-        };
-
-        const exportar = () => {
-            let txt = '═══════════════════════════════════════\n  TAVARES E AGREGADOS - MEGA DA VIRADA 2025\n═══════════════════════════════════════\n\n';
-            txt += `VALOR TOTAL: R$ ${VALOR_TOTAL_BOLAO.toFixed(2)}\nESTRATÉGIA: ${estrategia === 'hibrida-a' ? 'Opção A (R$ 648)' : 'Opção B (R$ 810)'}\n\nPARTICIPANTES:\n`;
-            participantes.forEach((p, i) => {
-                txt += `${String(i+1).padStart(2, '0')}. ${p.nome} | ${p.cotas} cota(s) | R$ ${p.valorPago.toFixed(2)}\n    Números: ${p.numeros?.length > 0 ? p.numeros.join(', ') : 'Não escolheu'}\n`;
-            });
-            txt += '\nAPOSTAS:\n';
-            apostas.forEach((a, i) => txt += `${String(i+1).padStart(3, '0')}. [${a.tipo}] ${a.nums.map(n => String(n).padStart(2,'0')).join('-')}\n`);
-            
-            if (resultados) {
-                txt += '\n\nRESULTADO DO SORTEIO:\n';
-                txt += `Números sorteados: ${numerosSorteados.map(n => String(n).padStart(2,'0')).join('-')}\n\n`;
-                const premios = resultados.filter(r => r.premio);
-                if (premios.length > 0) {
-                    txt += 'JOGOS PREMIADOS:\n';
-                    premios.forEach(p => {
-                        txt += `Jogo #${String(p.numero).padStart(3,'0')} - ${p.premio} (${p.acertos} acertos)\n`;
-                        txt += `Números: ${p.numeros.map(n => String(n).padStart(2,'0')).join('-')}\n\n`;
-                    });
-                } else {
-                    txt += 'Nenhum prêmio desta vez. Boa sorte na próxima!\n';
-                }
-            }
-            
-            const blob = new Blob([txt], {type: 'text/plain;charset=utf-8'});
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'tavares-mega-2025.txt';
-            link.click();
-        };
-
-        if (!logado) {
-            return e('div', { className: 'max-w-md mx-auto mt-20' },
-                e('div', { className: 'bg-white rounded-xl p-8 shadow-2xl' },
-                    e('div', { className: 'text-center mb-6' },
-                        e('div', { className: 'text-6xl mb-4' }, '🎰'),
-                        e('h1', { className: 'text-2xl font-bold text-green-900 mb-1' }, 'Tavares e Agregados'),
-                        e('h2', { className: 'text-xl font-bold text-green-700 mb-2' }, 'Mega da Virada 2025')
-                    ),
-                    e('div', { className: 'mb-6' },
-                        e('label', { className: 'block font-bold mb-2' }, 'Senha:'),
-                        e('input', {
-                            type: 'password',
-                            value: senhaInput,
-                            onChange: ev => setSenhaInput(ev.target.value),
-                            onKeyPress: ev => ev.key === 'Enter' && fazerLogin(),
-                            placeholder: 'Digite a senha',
-                            className: 'w-full p-4 border-2 rounded-lg text-lg focus:border-green-600 outline-none'
-                        })
-                    ),
-                    e('button', {
-                        onClick: fazerLogin,
-                        className: 'w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-lg text-lg'
-                    }, '🔓 Entrar')
-                )
-            );
-        }
-        
-        if (participanteSelecionado) {
-            return e('div', { className: 'max-w-4xl mx-auto' },
-                e('button', {
-                    onClick: () => { setParticipanteSelecionado(null); setNumerosEscolhidos([]); },
-                    className: 'text-white mb-4'
-                }, '⬅️ Voltar'),
-                e('div', { className: 'bg-white rounded-xl p-6' },
-                    e('h2', { className: 'text-2xl font-bold text-green-900 mb-1 text-center' }, participanteSelecionado.nome),
-                    e('p', { className: 'text-center text-gray-600 mb-6' }, 
-                        `${participanteSelecionado.cotas} cota(s) • R$ ${participanteSelecionado.valorPago.toFixed(2)}`
-                    ),
-                    e('div', { className: 'mb-6' },
-                        e('label', { className: 'block font-bold mb-2' },
-                            'Escolha até 6 números: ',
-                            e('span', { className: 'text-green-600' }, `${numerosEscolhidos.length}/6`)
-                        ),
-                        numerosEscolhidos.length > 0 && e('div', { className: 'mb-3 flex gap-2 flex-wrap' },
-                            numerosEscolhidos.map(n => e('span', {
-                                key: n,
-                                className: 'bg-green-600 text-white px-4 py-2 rounded-full font-bold'
-                            }, String(n).padStart(2, '0')))
-                        ),
-                        e('div', { className: 'grid grid-cols-10 gap-2' },
-                            Array.from({length: 60}, (_, i) => i+1).map(num =>
-                                e('button', {
-                                    key: num,
-                                    onClick: () => toggleNumero(num),
-                                    className: `aspect-square rounded-lg font-bold transition ${numerosEscolhidos.includes(num) ? 'bg-green-600 text-white scale-110' : 'bg-gray-100 hover:bg-gray-200'}`
-                                }, num)
-                            )
-                        )
-                    ),
-                    e('button', {
-                        onClick: salvarNumeros,
-                        disabled: numerosEscolhidos.length === 0,
-                        className: 'w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-bold py-4 rounded-lg'
-                    }, '✅ Salvar')
-                )
-            );
-        }
-        
-        if (pagina === 'home') {
-            const totalComNumeros = participantes.filter(p => p.numeros?.length > 0).length;
-            return e('div', { className: 'max-w-6xl mx-auto' },
-                e('div', { className: 'flex justify-end mb-4' },
-                    e('button', {
-                        onClick: carregarDados,
-                        className: 'bg-white text-green-900 px-4 py-2 rounded-lg font-bold shadow hover:shadow-lg transition'
-                    }, '🔄 Atualizar')
-                ),
-                e('div', { className: 'text-center mb-6 text-white' },
-                    e('h1', { className: 'text-4xl font-bold mb-2' }, '🎰 Tavares e Agregados 🎰'),
-                    e('h2', { className: 'text-2xl font-bold mb-3' }, 'Mega da Virada 2025'),
-                    e('div', { className: 'inline-block bg-yellow-400 text-green-900 px-6 py-3 rounded-full font-bold text-xl' },
-                        `R$ ${VALOR_TOTAL_BOLAO.toFixed(2)}`
-                    )
-                ),
-                e('div', { className: 'grid md:grid-cols-3 gap-4 mb-6' },
-                    e('div', { className: 'bg-white rounded-lg p-4 text-center' },
-                        e('p', { className: 'text-3xl font-bold text-green-900' }, participantes.length),
-                        e('p', { className: 'text-sm' }, 'Participantes')
-                    ),
-                    e('div', { className: 'bg-white rounded-lg p-4 text-center' },
-                        e('p', { className: 'text-3xl font-bold text-blue-900' }, `${totalComNumeros}/${participantes.length}`),
-                        e('p', { className: 'text-sm' }, 'Escolheram')
-                    ),
-                    e('div', { className: 'bg-white rounded-lg p-4 text-center' },
-                        e('p', { className: 'text-3xl font-bold text-purple-900' }, apostas.length),
-                        e('p', { className: 'text-sm' }, 'Jogos')
-                    )
-                ),
-                e('div', { className: 'bg-white rounded-xl p-6 mb-6' },
-                    e('h3', { className: 'text-2xl font-bold mb-4' }, '👥 Participantes'),
-                    e('div', { className: 'grid md:grid-cols-2 gap-3 max-h-96 overflow-y-auto' },
-                        participantes.map(p =>
-                            e('div', {
-                                key: p.id,
-                                className: 'border-2 border-green-200 rounded-lg p-4 bg-green-50'
-                            },
-                                e('div', { className: 'flex justify-between items-start mb-3' },
-                                    e('div', { className: 'flex-1' },
-                                        e('h4', { className: 'font-bold text-lg' }, p.nome),
-                                        e('p', { className: 'text-sm text-gray-600' }, 
-                                            `${p.cotas} cota(s) • R$ ${p.valorPago.toFixed(2)}`
-                                        )
-                                    ),
-                                    e('button', {
-                                        onClick: () => abrirEscolhaNumeros(p),
-                                        className: 'bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-sm ml-2'
-                                    }, p.numeros?.length > 0 ? '✏️' : '➕')
-                                ),
-                                p.numeros?.length > 0
-                                    ? e('div', { className: 'flex gap-1 flex-wrap' },
-                                        p.numeros.map(n =>
-                                            e('span', {
-                                                key: n,
-                                                className: 'bg-green-600 text-white w-8 h-8 flex items-center justify-center rounded-full text-xs font-bold'
-                                            }, String(n).padStart(2, '0'))
-                                        )
-                                    )
-                                    : e('p', { className: 'text-sm text-gray-500 italic' }, 'Aguardando')
-                            )
-                        )
-                    )
-                ),
-                e('div', { className: 'grid md:grid-cols-2 gap-4' },
-                    e('button', {
-                        onClick: () => setPagina('consulta'),
-                        className: 'bg-white rounded-xl p-6 shadow-xl'
-                    },
-                        e('div', { className: 'text-5xl mb-3' }, '🎰'),
-                        e('h3', { className: 'text-xl font-bold text-blue-900' }, 'Ver Jogos')
-                    ),
-                    e('button', {
-                        onClick: () => setPagina('admin'),
-                        className: 'bg-white rounded-xl p-6 shadow-xl'
-                    },
-                        e('div', { className: 'text-5xl mb-3' }, '💡'),
-                        e('h3', { className: 'text-xl font-bold text-purple-900' }, 'Estratégias')
-                    )
-                )
-            );
-        }
-        
-        if (pagina === 'consulta') {
-            const senas = resultados?.filter(r => r.premio === 'SENA').length || 0;
-            const quinas = resultados?.filter(r => r.premio === 'QUINA').length || 0;
-            const quadras = resultados?.filter(r => r.premio === 'QUADRA').length || 0;
-            
-            return e('div', { className: 'max-w-6xl mx-auto' },
-                e('button', {
-                    onClick: () => setPagina('home'),
-                    className: 'text-white mb-4'
-                }, '⬅️ Voltar'),
-                e('div', { className: 'bg-white rounded-xl p-6' },
-                    e('h2', { className: 'text-3xl font-bold text-center mb-6' }, '🎰 Jogos'),
-                    
-                    apostas.length === 0
-                        ? e('div', { className: 'text-center py-12' },
-                            e('div', { className: 'text-6xl mb-4' }, '⏳'),
-                            e('h3', { className: 'text-2xl font-bold' }, 'Aguardando')
-                        )
-                        : e('div', null,
-                            // Seção de conferência
-                            e('div', { className: 'bg-yellow-50 border-2 border-yellow-400 rounded-lg p-6 mb-6' },
-                                e('h3', { className: 'font-bold text-xl mb-4 text-center' }, '🎯 Conferir Resultado'),
-                                numerosSorteados.length > 0 && e('div', { className: 'mb-4 flex gap-2 flex-wrap justify-center' },
-                                    numerosSorteados.map(n => e('span', {
-                                        key: n,
-                                        className: 'bg-yellow-500 text-white px-6 py-3 rounded-full font-bold text-xl'
-                                    }, String(n).padStart(2, '0')))
-                                ),
-                                e('label', { className: 'block font-bold mb-3 text-center' },
-                                    `Selecione os 6 números sorteados: ${numerosSorteados.length}/6`
-                                ),
-                                e('div', { className: 'grid grid-cols-10 gap-2 mb-4' },
-                                    Array.from({length: 60}, (_, i) => i+1).map(num =>
-                                        e('button', {
-                                            key: num,
-                                            onClick: () => toggleNumeroSorteado(num),
-                                            className: `aspect-square rounded-lg font-bold transition ${numerosSorteados.includes(num) ? 'bg-yellow-500 text-white scale-110' : 'bg-gray-100 hover:bg-gray-200'}`
-                                        }, num)
-                                    )
-                                ),
-                                e('div', { className: 'flex gap-2' },
-                                    e('button', {
-                                        onClick: conferirResultado,
-                                        disabled: numerosSorteados.length !== 6,
-                                        className: 'flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-bold py-4 rounded-lg'
-                                    }, '✅ Conferir'),
-                                    e('button', {
-                                        onClick: limparConferencia,
-                                        className: 'bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded-lg'
-                                    }, '🗑️')
-                                )
-                            ),
-                            
-                            // Resultados da conferência
-                            resultados && e('div', { className: 'mb-6' },
-                                e('div', { className: 'grid grid-cols-3 gap-4 mb-6' },
-                                    e('div', { className: 'bg-green-100 border-2 border-green-500 rounded-lg p-4 text-center' },
-                                        e('p', { className: 'text-4xl font-bold text-green-700' }, senas),
-                                        e('p', { className: 'text-sm font-bold' }, 'SENA')
-                                    ),
-                                    e('div', { className: 'bg-blue-100 border-2 border-blue-500 rounded-lg p-4 text-center' },
-                                        e('p', { className: 'text-4xl font-bold text-blue-700' }, quinas),
-                                        e('p', { className: 'text-sm font-bold' }, 'QUINA')
-                                    ),
-                                    e('div', { className: 'bg-purple-100 border-2 border-purple-500 rounded-lg p-4 text-center' },
-                                        e('p', { className: 'text-4xl font-bold text-purple-700' }, quadras),
-                                        e('p', { className: 'text-sm font-bold' }, 'QUADRA')
-                                    )
-                                )
-                            ),
-                            
-                            // Lista de jogos
-                            e('div', { className: 'mb-6' },
-                                e('h3', { className: 'font-bold text-xl mb-4' }, 
-                                    resultados ? 'Resultados Detalhados:' : 'Todos os Jogos:'
-                                ),
-                                e('div', { className: 'grid md:grid-cols-3 gap-3 max-h-96 overflow-y-auto' },
-                                    (resultados || apostas).map((item, i) => {
-                                        const a = resultados ? item : item;
-                                        const nums = resultados ? item.numeros : item.nums;
-                                        
-                                        let bgColor = 'bg-green-50';
-                                        let borderColor = 'border-gray-200';
-                                        
-                                        if (resultados) {
-                                            if (item.premio === 'SENA') { bgColor = 'bg-green-50'; borderColor = 'border-green-500'; }
-                                            else if (item.premio === 'QUINA') { bgColor = 'bg-blue-50'; borderColor = 'border-blue-500'; }
-                                            else if (item.premio === 'QUADRA') { bgColor = 'bg-purple-50'; borderColor = 'border-purple-500'; }
-                                        }
-                                        
-                                        return e('div', {
-                                            key: i,
-                                            className: `${bgColor} border-2 ${borderColor} p-3 rounded-lg`
-                                        },
-                                            e('div', { className: 'flex justify-between text-xs mb-2' },
-                                                e('span', null, `#${i+1}`),
-                                                e('div', { className: 'flex gap-2 items-center' },
-                                                    e('span', { className: 'font-bold' }, resultados ? item.tipo : a.tipo),
-                                                    resultados && item.premio && e('span', { 
-                                                        className: `px-2 py-0.5 rounded-full font-bold text-xs ${
-                                                            item.premio === 'SENA' ? 'bg-green-600' :
-                                                            item.premio === 'QUINA' ? 'bg-blue-600' : 'bg-purple-600'
-                                                        } text-white`
-                                                    }, item.premio)
-                                                )
-                                            ),
-                                            resultados && e('p', { className: 'text-xs text-center mb-2 font-bold' },
-                                                `${item.acertos} acertos`
-                                            ),
-                                            e('div', { className: 'flex gap-1 flex-wrap justify-center' },
-                                                nums.map((n, j) =>
-                                                    e('span', {
-                                                        key: j,
-                                                        className: `w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold ${
-                                                            resultados && numerosSorteados.includes(n) 
-                                                                ? 'bg-yellow-500 text-white' 
-                                                                : 'bg-green-600 text-white'
-                                                        }`
-                                                    }, String(n).padStart(2, '0'))
-                                                )
-                                            )
-                                        );
-                                    })
-                                )
-                            ),
-                            
-                            // Aprovação
-                            e('div', { className: 'bg-green-50 border-2 border-green-300 rounded-lg p-6' },
-                                e('h3', { className: 'font-bold text-xl mb-4 text-center' }, '✅ Aprovar'),
-                                aprovacoes.length > 0 && e('div', { className: 'mb-4' },
-                                    e('p', { className: 'font-bold mb-2' }, `Aprovaram (${aprovacoes.length}):`),
-                                    e('div', { className: 'flex flex-wrap gap-2' },
-                                        aprovacoes.map((a, i) =>
-                                            e('span', {
-                                                key: i,
-                                                className: 'bg-green-600 text-white px-3 py-1 rounded-full text-sm'
-                                            }, `${a} ✅`)
-                                        )
-                                    )
-                                ),
-                                e('div', { className: 'flex gap-2' },
-                                    e('input', {
-                                        type: 'text',
-                                        value: nomeAprovacao,
-                                        onChange: ev => setNomeAprovacao(ev.target.value),
-                                        placeholder: 'Seu nome',
-                                        className: 'flex-1 p-3 border-2 rounded-lg'
-                                    }),
-                                    e('button', {
-                                        onClick: aprovar,
-                                        className: 'bg-green-600 text-white px-6 py-3 rounded-lg font-bold'
-                                    }, '✅')
-                                )
-                            )
-                        )
-                )
-            );
-        }
-        
-        if (pagina === 'admin') {
-            return e('div', { className: 'max-w-6xl mx-auto pb-8' },
-                e('button', {
-                    onClick: () => setPagina('home'),
-                    className: 'text-white mb-4'
-                }, '⬅️ Voltar'),
-                e('div', { className: 'bg-white rounded-xl p-6' },
-                    e('h2', { className: 'text-3xl font-bold mb-6 text-center' }, '🔐 Escolha a Estratégia'),
-                    e('div', { className: 'grid md:grid-cols-2 gap-6 mb-6' },
-                        e('button', {
-                            onClick: () => setEstrategia('hibrida-a'),
-                            className: `p-6 border-3 rounded-xl transition-all ${estrategia === 'hibrida-a' ? 'border-green-600 bg-green-50 shadow-lg' : 'border-gray-300'}`
-                        },
-                            e('div', { className: 'text-4xl mb-3' }, '🎯'),
-                            e('h3', { className: 'text-2xl font-bold text-green-900 mb-3' }, 'Opção A - Híbrida'),
-                            e('div', { className: 'text-left bg-white p-4 rounded-lg mb-3' },
-                                e('p', { className: 'text-sm font-bold mb-2' }, 'Composição:'),
-                                e('ul', { className: 'text-sm space-y-1' },
-                                    e('li', null, '• 1 jogo de 9 números'),
-                                    e('li', null, '• 2 jogos de 7 números'),
-                                    e('li', null, '• 10 jogos simples')
-                                )
-                            ),
-                            e('div', { className: 'bg-yellow-100 border-2 border-yellow-400 p-3 rounded-lg' },
-                                e('p', { className: 'font-bold text-green-800' }, 'R$ 648,00'),
-                                e('p', { className: 'text-sm text-green-700' }, 'Sobra R$ 162,00')
-                            )
-                        ),
-                        e('button', {
-                            onClick: () => setEstrategia('hibrida-b'),
-                            className: `p-6 border-3 rounded-xl transition-all ${estrategia === 'hibrida-b' ? 'border-purple-600 bg-purple-50 shadow-lg' : 'border-gray-300'}`
-                        },
-                            e('div', { className: 'text-4xl mb-3' }, '🚀'),
-                            e('h3', { className: 'text-2xl font-bold text-purple-900 mb-3' }, 'Opção B - Potência Máxima'),
-                            e('div', { className: 'text-left bg-white p-4 rounded-lg mb-3' },
-                                e('p', { className: 'text-sm font-bold mb-2' }, 'Composição:'),
-                                e('ul', { className: 'text-sm space-y-1' },
-                                    e('li', null, '• 1 jogo de 9 números'),
-                                    e('li', null, '• 5 jogos de 7 números'),
-                                    e('li', null, '• 16 jogos simples')
-                                )
-                            ),
-                            e('div', { className: 'bg-purple-100 border-2 border-purple-400 p-3 rounded-lg' },
-                                e('p', { className: 'font-bold text-purple-800' }, 'R$ 810,00'),
-                                e('p', { className: 'text-sm text-purple-700' }, 'Investimento total')
-                            )
-                        )
-                    ),
-                    e('div', { className: 'bg-blue-50 border-2 border-blue-300 rounded-lg p-4 mb-6' },
-                        e('h4', { className: 'font-bold text-blue-900 mb-2' }, '💡 Por que jogo de 9 números?'),
-                        e('p', { className: 'text-sm text-blue-800' },
-                            'Equivale a ',
-                            e('strong', null, '84 apostas simples'),
-                            '. Se acertarmos a Sena, ganhamos também várias Quinas e Quadras!'
-                        )
-                    ),
-                    e('div', { className: 'bg-gray-50 border-2 border-gray-300 rounded-lg p-6 mb-6' },
-                        e('h3', { className: 'text-xl font-bold mb-4' }, '💬 Sugestões'),
-                        e('div', { className: 'mb-4' },
-                            e('textarea', {
-                                value: novaSugestao,
-                                onChange: ev => setNovaSugestao(ev.target.value),
-                                placeholder: 'Sugira uma estratégia...',
-                                className: 'w-full p-3 border-2 rounded-lg h-24 text-sm'
-                            }),
-                            e('button', {
-                                onClick: adicionarSugestao,
-                                className: 'mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm'
-                            }, '📝 Enviar')
-                        ),
-                        sugestoes.length > 0 && e('div', { className: 'space-y-2' },
-                            e('p', { className: 'font-bold text-sm mb-2' }, `Recebidas (${sugestoes.length}):`),
-                            sugestoes.map((s, i) =>
-                                e('div', {
-                                    key: i,
-                                    className: 'bg-white p-3 rounded-lg border'
-                                },
-                                    e('div', { className: 'flex justify-between mb-1' },
-                                        e('span', { className: 'font-bold text-sm' }, s.nome),
-                                        e('span', { className: 'text-xs text-gray-500' }, s.data)
-                                    ),
-                                    e('p', { className: 'text-sm' }, s.sugestao)
-                                )
-                            )
-                        )
-                    ),
-                    e('button', {
-                        onClick: gerarApostas,
-                        disabled: todosNumeros().length < 6,
-                        className: 'w-full bg-purple-600 text-white font-bold py-4 rounded-lg mb-4 disabled:bg-gray-400 text-lg'
-                    }, '✨ Gerar Apostas'),
-                    apostas.length > 0 && e('button', {
-                        onClick: exportar,
-                        className: 'w-full bg-blue-600 text-white font-bold py-4 rounded-lg'
-                    }, '💾 Exportar')
-                )
-            );
-        }
-    }
-    
-    const root = createRoot(document.getElementById('root'));
-    root.render(e(App));
-    </script>
-</body>
-</html>
+// ---------- acoes ----------
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado. É só colar no grupo.')}catch{$('dlg').innerHTML='<h2 id="dt">Copie o texto</h2><textarea id="txt" rows="10" readonly style="margin-block:12px"></textarea><button data-a="fechar">Fechar</button>';$('txt').value=t;$('dlg').showModal();$('txt').select()}}
+const armado=k=>{if(arm===k){arm='';return true}arm=k;render();return false};
+const A={
+ tab(v){tab=v;arm='';draw=null;render()},
+ abrir(v){sel=v;pick=[...(ps.find(p=>p.id===v).nums||[])];volante();$('dlg').showModal()},
+ fechar(){$('dlg').close();sel=null},
+ marca(v){v=+v;if(pick.includes(v))pick=pick.filter(n=>n!==v);else if(pick.length<cfg.max)pick.push(v);else return toast(`O limite é ${cfg.max}. Desmarque um para trocar.`);volante();$('k'+v).focus()},
+ surpresa(){pick=pick.length>=cfg.max?[]:pick;while(pick.length<cfg.max){const n=1+Math.floor(Math.random()*60);if(!pick.includes(n))pick.push(n)}volante()},
+ async salvar(_,b){b.disabled=true;const id=sel,n=[...pick].sort((a,b)=>a-b);if(await salvar(()=>db.palpite(id,n),'Números salvos. Boa sorte!'))A.fechar();else if(sel)volante()},
+ tirar(v){if(armado(v)){comp=null;salvar(()=>db.por(v,null),'Participante removido.')}},
+ preset(v){preset=v;comp=montar(v,total());render()},
+ gerar(){if(cfg.jogos.length&&!armado('gerar'))return;const c={...comp};salvar(async()=>{
+   if(!cfg.fechado){await db.por('config',{fechado:true});await carregar()}
+   await db.por('config',{jogos:gerar(c,votos()),feitos:[],sorteio:[]})},'Jogos gerados.').then(ok=>{if(ok){tab='jogos';render();scrollTo(0,0)}})},
+ reabrir(){if(armado('reabrir'))salvar(()=>db.por('config',{fechado:false,jogos:[],feitos:[],sorteio:[]}),'Palpites abertos de novo.')},
+ copiar(){const J=cfg.jogos;copiar(`*${cfg.nome} – Mega da Virada 2026*\n\n*Participantes (${pl(cotas(),'cota')}, ${rs(total())})*\n${ps.map(p=>`${p.nome}: ${pl(+p.cotas,'cota')}, ${rs(p.cotas*cfg.cota)}`).join('\n')}\n\n*Jogos (${J.length}, ${rs(J.reduce((s,g)=>s+custo(g.length),0))})*\n${J.map((g,i)=>`${i+1}) ${g.map(dd).join(' ')}`).join('\n')}`)},
+ lembrar(){const f=ps.filter(p=>!p.nums?.length).map(p=>p.nome);copiar(f.length?`Faltam os números de: ${f.join(', ')}. Cada um escolhe até ${cfg.max}, de 1 a 60. 🍀`:'Todo mundo já escolheu os números! 🍀')},
+ sorteado(v){v=+v;const d=[...(draw||cfg.sorteio)];draw=d.includes(v)?d.filter(n=>n!==v):d.length<6?[...d,v]:d;render()},
+ corrigir(){draw=[...cfg.sorteio];render()},
+ conferir(){const d=[...(draw||cfg.sorteio)].sort((a,b)=>a-b);salvar(()=>db.por('config',{sorteio:d})).then(ok=>{if(ok){draw=null;render()}})},
+ bkp(){copiar(JSON.stringify({config:cfg,...Object.fromEntries(ps.map(({id,...d})=>[id,d]))}))},
+ restaurar(){let o;try{o=JSON.parse($('bkp').value);if(!o.config||Object.entries(o).some(([k,d])=>k!=='config'&&!d.nome))throw 0}catch{return toast('Cole uma cópia feita nesta página.')}
+  if(armado('restaurar'))salvar(async()=>{for(const p of ps)if(!o[p.id])await db.por(p.id,null);for(const k in o)await db.por(k,o[k]);comp=null},'Dados restaurados.').then(ok=>{if(ok)$('bkp').value=''})},
+ tentar:iniciar};
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const F={
+ async add(){const l=$('novos').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)[,;]\s*(\d{1,2})\s*$/);return{nome:(m?m[1]:s).trim(),cotas:Math.max(1,m?+m[2]:1)}}).filter(x=>x.nome);
+  if(!l.length)return;const o=Math.max(0,...ps.map(p=>p.ordem||0));comp=null;if(await salvar(async()=>{for(let i=0;i<l.length;i++)await db.por(uid(),{...l[i],pago:false,nums:[],ordem:o+i+1})},pl(l.length,'pessoa adicionada','pessoas adicionadas')+'.'))$('novos').value=''},
+ async senha(){const s=$('senha').value;$('senha').value='';try{await db.entrar(s);adm=true}catch(e){return falha(e)}render()},
+ codigo(){db.codigo($('codigo').value.trim());iniciar()}};
+const Ch={
+ nome:(v,e)=>e.value.trim()?salvar(()=>db.por(v,{nome:e.value.trim()})):render(),
+ cotas:(v,e)=>{comp=null;const n=Math.min(99,Math.max(1,Math.round(+e.value)||1));salvar(()=>db.por(v,{cotas:n}))},
+ pago:(v,e)=>salvar(()=>db.por(v,{pago:e.checked})),
+ cfg:(v,e)=>{const x=v==='nome'?e.value.trim():+e.value;if(!x||x<0)return render();comp=null;salvar(()=>db.por('config',{[v]:v==='max'?Math.min(20,Math.max(1,Math.round(x))):x}))},
+ comp:(v,e)=>{comp[v]=Math.min(999,Math.max(0,Math.round(+e.value)||0));preset='';render()},
+ feito:(v,e)=>{const on=e.checked;salvar(()=>db.por('config',{feitos:on?[...new Set([...cfg.feitos,+v])]:cfg.feitos.filter(i=>i!==+v)}))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.c)Ch[d.c](d.v,e.target)});
+document.addEventListener('input',e=>{if(e.target.dataset.i){premio=e.target.value;$('rateio').innerHTML=rateio()}});
+document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.f]?.()});
+$('dlg').addEventListener('close',()=>sel=null);
+async function iniciar(){try{db=db||await abrir();await carregar();erro='';render()}catch(e){erro=e.message;porta()}}
+setInterval(async()=>{if(!db||erro||document.hidden||$('dlg').open||draw||arm||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;try{await fila;await carregar();if(!$('dlg').open)render()}catch{}},25000);
+const H=window.claude?.hot;H?.snapshot?.(()=>({tab,sel,pick,draw,premio,novos:$('novos')?.value}));
+const volta=d=>iniciar().then(()=>{if(!d?.tab||erro)return;tab=d.tab;draw=d.draw;premio=d.premio||'';render();if($('novos')&&d.novos)$('novos').value=d.novos;if(d.sel&&ps.some(p=>p.id===d.sel)&&!cfg.fechado){sel=d.sel;pick=d.pick;volante();$('dlg').showModal()}});
+H?.ready?H.ready(volta):volta(H?.data);
+}
+</script></body></html>
