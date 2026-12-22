@@ -33,7 +33,7 @@ header{background:var(--field);color:#fff;padding:28px 0 0}
 .vol i{position:absolute;right:2px;bottom:1px;font:600 10px/1 Barlow}
 nav{display:flex;overflow-x:auto;gap:4px}
 nav button{flex:none;border:0;border-radius:6px 6px 0 0;color:#fff}nav [aria-current]{background:var(--bg);color:var(--ink)}
-@media(max-width:640px){.top{grid-template-columns:1fr}nav button{padding-inline:11px}}
+@media(max-width:640px){#heat i{display:none}.top{grid-template-columns:1fr}nav button{padding-inline:11px}}
 </style>
 <header><div class="w"><div class="top"><div><h1 id="nome">Bolão do Bilhão 2026</h1><p id="sub">Mega da Virada 2026</p><div class="figs" id="figs"></div></div>
 <div class="paper"><p id="volt">Os números da família</p><div class="vol" id="heat"></div></div></div>
@@ -54,6 +54,11 @@ main{padding-block:28px 64px}section{margin-bottom:40px}section>h2{margin-bottom
 .note{background:var(--tint);padding:10px 14px;border-radius:6px;margin-bottom:20px}
 dialog{border:0;border-radius:10px;padding:18px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04150cbb}
 dialog .vol{gap:5px;margin-block:14px}@media(max-width:480px){dialog .vol{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;align-items:start;margin-bottom:22px}
+.tips details{background:var(--tint);border-radius:6px}.tips summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}.tips details>div{padding:0 14px 14px;font-size:15px}
+.tips table{width:100%;border-collapse:collapse;margin-top:8px}.tips td,.tips th{text-align:left;padding:6px 6px 6px 0;border-top:1.5px solid var(--line);font-weight:400}.tips th{color:var(--soft);border:0;font-size:14px}
+.y{display:grid;grid-template-columns:52px auto minmax(0,1fr);gap:4px 16px;align-items:center;border-top:1.5px solid var(--line);padding:10px 0}.y .big{font-size:22px}
+@media(max-width:600px){.y{grid-template-columns:52px minmax(0,1fr)}.y>:last-child{grid-column:2}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;max-width:92vw;z-index:9}#toast:empty{display:none}
 @media(max-width:480px){.adm{grid-template-columns:minmax(0,1fr) 70px}.adm label{min-height:44px}}
 </style>
@@ -104,30 +109,48 @@ function montar(tipo,v){const c={10:0,9:0,8:0,7:0,6:0};
  if(tipo==='grandes')for(const n of TAM){c[n]=Math.floor(v/custo(n));v-=c[n]*custo(n)}
  if(tipo==='misto'){const g=[10,9,8].find(n=>custo(n)<=v/2);if(g){c[g]=1;v-=custo(g)}c[7]=Math.floor(v/42);v-=c[7]*42;c[6]=Math.floor(v/6)}
  if(tipo==='simples')c[6]=Math.floor(v/6);return c}
+// Chance aproximada de pelo menos um jogo com 4 acertos ou mais
+const pQ=n=>[4,5,6].reduce((a,k)=>a+C(n,k)*C(60-n,6-k),0)/C(60,6),chanceQ=c=>1-TAM.reduce((a,n)=>a*(1-pQ(n))**c[n],1);
+const VIRADAS={2025:[9,13,21,32,33,59],2024:[1,17,19,29,50,57],2023:[21,24,33,41,48,56],2022:[4,5,10,34,58,59],2021:[12,15,23,32,33,46],2020:[17,20,22,35,41,42],2019:[3,35,38,40,57,58],2018:[5,10,12,18,25,33],2017:[3,6,10,17,34,37],2016:[5,11,22,24,51,53],2015:[2,18,31,42,51,56],2014:[1,5,11,16,20,56],2013:[20,30,36,38,47,53],2012:[14,32,33,36,41,52],2011:[3,4,29,36,45,55],2010:[2,10,34,37,43,50],2009:[10,27,40,46,49,58]};
 const custoC=c=>TAM.reduce((s,n)=>s+c[n]*custo(n),0),qtd=c=>TAM.reduce((s,n)=>s+c[n],0);
-// Cada numero entra na proporcao dos votos que recebeu; nenhum jogo repete ou cabe dentro de outro.
-function gerar(c,v){const pool=Object.keys(v).map(Number),uso={},out=[];
- for(const n of TAM)for(let q=0;q<c[n];q++){let g;
-  for(let t=0;t<200;t++){
+// Jogos que muita gente faz: so datas, sequencias, mesma coluna ou linha do volante, saltos iguais.
+function popular(g){const s=[...g].sort((a,b)=>a-b),d=s.slice(1).map((x,i)=>x-s[i]);let seq=0,run=0;d.forEach(x=>{run=x===1?run+1:0;seq=Math.max(seq,run)});
+ return(s[s.length-1]<=31)+(seq>=3)+(new Set(s.map(x=>x%10)).size===1)+(new Set(s.map(x=>Math.ceil(x/10))).size===1)+(new Set(d).size===1)}
+// Numeros mais votados entram mais; nenhum jogo repete ou cabe dentro de outro; entre as opcoes validas
+// fica a menos popular e com menos pares ja usados.
+function gerar(c,v){const pool=Object.keys(v).map(Number),uso={},par={},out=[],pares=g=>g.flatMap((x,i)=>g.slice(i+1).map(y=>x+'-'+y));
+ for(const n of TAM)for(let q=0;q<c[n];q++){let g,nota=1/0,ok=0;
+  for(let t=0;t<200&&ok<15;t++){
    const k=pool.map(x=>[((uso[x]||0)+Math.random()*(1+t/4))/v[x],x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
-   g=k.slice(0,t>120?n-1:n);while(g.length<n){const r=1+Math.floor(Math.random()*60);if(!g.includes(r))g.push(r)}
-   if(!out.some(h=>g.every(x=>h.includes(x))))break}
-  g.sort((a,b)=>a-b).forEach(x=>uso[x]=(uso[x]||0)+1);out.push(g)}
+   const h=k.slice(0,t>120?n-1:n);while(h.length<n){const r=1+Math.floor(Math.random()*60);if(!h.includes(r))h.push(r)}
+   h.sort((a,b)=>a-b);g=g||h;if(out.some(o=>h.every(x=>o.includes(x))))continue;
+   ok++;const m=popular(h)*1000+pares(h).reduce((s,p)=>s+(par[p]||0),0);if(m<nota){nota=m;g=h}if(t>120)break}
+  g.forEach(x=>uso[x]=(uso[x]||0)+1);pares(g).forEach(p=>par[p]=(par[p]||0)+1);out.push(g)}
  return out}
 function premios(g){const k=g.filter(n=>cfg.sorteio.includes(n)).length,f=g.length-k;return{k,sena:C(k,6),quina:C(k,5)*C(f,1),quadra:C(k,4)*C(f,2)}}
 
 // ---------- telas ----------
 const bolas=(a,on=[])=>`<span class="n">${a.map(n=>`<b class="${on.includes(n)?'on':''}">${dd(n)}</b>`).join('')}</span>`;
 const TABS={palpites:'Palpites',jogos:'Jogos',conferir:'Conferir',organizar:'Organizar'};
+const pct=x=>(x*100).toLocaleString('pt-BR',{maximumFractionDigits:x<.01?1:0})+'%';
+function dicas(){const t=total(),L=[['Só simples','simples'],['Misto','misto'],['Poucos e grandes','grandes']].map(([n,k])=>[n,montar(k,t)]).filter(x=>qtd(x[1]));
+ return`<div class="tips"><details id="d1"><summary>Fuja dos números que todo mundo joga</summary><div>Aniversários (1 a 31), sequências e desenhos no volante são os preferidos de muita gente. Evitar não aumenta a chance de ganhar, mas diminui a de dividir o prêmio. Misture números acima de 31.</div></details>
+ <details id="d2"><summary>Veja a chance do nosso bolão</summary><div>${L.length?`Com ${rs(t)}, a chance de sena é de cerca de 1 em ${Math.round(C(60,6)/(custoC(L[0][1])/6)).toLocaleString('pt-BR')} em qualquer formato. A de fazer uma quadra ou mais muda:<table><tr><th>Formato</th><th>Jogos</th><th>Quadra ou mais</th></tr>${L.map(([n,c])=>`<tr><td>${n}</td><td>${qtd(c)}</td><td>cerca de ${pct(chanceQ(c))}</td></tr>`).join('')}</table><p style="margin-top:8px">Em troca, um jogo grande que acerta paga vários prêmios de uma vez.</p>`:'Aparece aqui quando houver participantes.'}</div></details>
+ <details id="d3"><summary>Quanto mais espalhado, melhor</summary><div>Se cada um escolher números diferentes, os jogos ficam mais variados. Confira no volante quais ainda estão livres. Na hora de gerar, a página evita repetir os mesmos pares e descarta jogos muito populares sempre que dá.</div></details></div>`}
+function passado(){const J=cfg.jogos,nos=J.length?J.map((g,i)=>({g,n:'Jogo '+(i+1)})):ps.filter(p=>p.nums?.length).map(p=>({g:p.nums,n:p.nome}));if(!nos.length)return'';
+ const R=Object.entries(VIRADAS).sort((a,b)=>b[0]-a[0]).map(([a,s])=>{const h=nos.map(x=>({...x,k:x.g.filter(n=>s.includes(n)).length})),k=Math.max(...h.map(x=>x.k));return{a,s,k,q:h.filter(x=>x.k===k)}}),top=Math.max(...R.map(x=>x.k)),m=R.filter(x=>x.k===top);
+ const nome=['','','','','quadra','quina','sena'];
+ return`<section><h2>E se fosse nas Viradas passadas?</h2><p class="soft">${J.length?'Testamos os jogos do bolão':'Enquanto os jogos não saem, testamos o palpite de cada um'} nos ${R.length} sorteios desde 2009. ${top>3?`O melhor resultado seria uma ${nome[top]} em ${m.map(x=>x.a).join(', ')}.`:`O máximo seria ${pl(top,'acerto')}, sem prêmio.`} É só brincadeira: sorteio passado não diz nada sobre o próximo.</p>
+ ${R.map(x=>`<div class="y"><span class="big">${x.a}</span>${bolas(x.s,x.k?x.q[0].g:[])}<span>${x.k?`<strong>${pl(x.k,'acerto')}${x.k>3?` (${nome[x.k]})`:''}</strong> <span class="soft">${esc(x.q[0].n)}${x.q.length>1?` e mais ${x.q.length-1}`:''}</span>`:'<span class="soft">Nenhum acerto</span>'}</span></div>`).join('')}</section>`}
 const T={
 palpites(){const f=ps.filter(p=>!p.nums?.length).length;
  return`<section><h2>${cfg.fechado?'Palpites fechados':'Toque no seu nome e marque seus números'}</h2><p class="soft">${!ps.length?'Ninguém cadastrado ainda. Comece pela aba Organizar.':cfg.fechado?'Os jogos já foram gerados.':f?`Até ${cfg.max} números por participante. ${f===1?'Falta 1 pessoa':`Faltam ${f} pessoas`}.`:'Todo mundo já escolheu.'}</p>
- <div class="list">${ps.map(p=>`<div class="p"><div><strong>${esc(p.nome)}</strong><span class="soft">${pl(+p.cotas,'cota')}, ${rs(p.cotas*cfg.cota)}</span>${p.nums?.length?`<div style="margin-top:6px">${bolas(p.nums)}</div>`:''}</div>${cfg.fechado?'':`<button data-a="abrir" data-v="${esc(p.id)}" aria-label="${p.nums?.length?'Trocar':'Escolher'} números de ${esc(p.nome)}">${p.nums?.length?'Trocar':'Escolher'}</button>`}</div>`).join('')}</div></section>`},
-jogos(){const J=cfg.jogos;if(!J.length)return`<section><h2>Os jogos ainda não saíram</h2><p class="soft">Eles aparecem aqui depois que os palpites fecharem.</p></section>`;
+ ${cfg.fechado?'':dicas()}<div class="list">${ps.map(p=>`<div class="p"><div><strong>${esc(p.nome)}</strong><span class="soft">${pl(+p.cotas,'cota')}, ${rs(p.cotas*cfg.cota)}</span>${p.nums?.length?`<div style="margin-top:6px">${bolas(p.nums)}</div>`:''}</div>${cfg.fechado?'':`<button data-a="abrir" data-v="${esc(p.id)}" aria-label="${p.nums?.length?'Trocar':'Escolher'} números de ${esc(p.nome)}">${p.nums?.length?'Trocar':'Escolher'}</button>`}</div>`).join('')}</div></section>`},
+jogos(){const J=cfg.jogos;if(!J.length)return`<section><h2>Os jogos ainda não saíram</h2><p class="soft">Eles aparecem aqui depois que os palpites fecharem.</p></section>${passado()}`;
  const v=votos(),us=new Set(J.flat()),tem=Object.keys(v).filter(n=>us.has(+n)).length;
  return`<section><h2>${pl(J.length,'jogo')}, ${rs(J.reduce((s,g)=>s+custo(g.length),0))}</h2><p class="soft">${tem} dos ${Object.keys(v).length} números escolhidos pela família entraram.${adm?` Marque cada jogo conforme registrar na Caixa: ${cfg.feitos.length} de ${J.length}.`:''}</p>
  <div class="row" style="margin-bottom:18px"><button class="go" data-a="copiar">Copiar lista para o grupo</button></div>
- ${TAM.filter(n=>J.some(g=>g.length===n)).map(n=>`<h3 style="margin:22px 0 8px">${n} números, ${rs(custo(n))} cada</h3><div class="list">${J.map((g,i)=>g.length!==n?'':`<div class="g"><span>${i+1}</span>${bolas(g,cfg.sorteio)}${adm?`<label><input type="checkbox" id="f${i}" data-c="feito" data-v="${i}" aria-label="Jogo ${i+1} registrado" ${cfg.feitos.includes(i)?'checked':''}></label>`:''}</div>`).join('')}</div>`).join('')}</section>`},
+ ${TAM.filter(n=>J.some(g=>g.length===n)).map(n=>`<h3 style="margin:22px 0 8px">${n} números, ${rs(custo(n))} cada</h3><div class="list">${J.map((g,i)=>g.length!==n?'':`<div class="g"><span>${i+1}</span>${bolas(g,cfg.sorteio)}${adm?`<label><input type="checkbox" id="f${i}" data-c="feito" data-v="${i}" aria-label="Jogo ${i+1} registrado" ${cfg.feitos.includes(i)?'checked':''}></label>`:''}</div>`).join('')}</div>`).join('')}</section>${passado()}`},
 conferir(){const s=cfg.sorteio;let r='';
  if(s.length===6&&cfg.jogos.length){const R=cfg.jogos.map((g,i)=>({g,i,...premios(g)})),t=k=>R.reduce((a,x)=>a+x[k],0),w=R.filter(x=>x.k>3).sort((a,b)=>b.k-a.k);
   r=`<div class="res"><p class="big" style="font-size:34px">${t('sena')?'Deu sena!':w.length?`${[t('quina')&&pl(t('quina'),'quina'),t('quadra')&&pl(t('quadra'),'quadra')].filter(Boolean).join(' e ')}`:'Não foi dessa vez'}</p><p>${w.length?'Confirme no comprovante e no site da Caixa antes de comemorar.':`O melhor jogo fez ${pl(Math.max(...R.map(x=>x.k)),'acerto')}.`}</p></div>
@@ -142,8 +165,8 @@ organizar(){if(!adm)return`<section><h2>Área de quem organiza</h2><p class="sof
  ${ps.map(p=>`<div class="adm"><input id="n-${esc(p.id)}" data-c="nome" data-v="${esc(p.id)}" value="${esc(p.nome)}" aria-label="Nome"><input id="c-${esc(p.id)}" type="number" min="1" max="99" data-c="cotas" data-v="${esc(p.id)}" value="${+p.cotas}" aria-label="Cotas de ${esc(p.nome)}"><label><input type="checkbox" id="g-${esc(p.id)}" data-c="pago" data-v="${esc(p.id)}" ${p.pago?'checked':''}>Pagou</label><button class="x" data-a="tirar" data-v="${esc(p.id)}">${arm===p.id?'Confirmar':'Remover'}</button></div>`).join('')}
  <form data-f="add" style="margin-top:18px"><label class="fl">Adicionar pessoas, uma por linha. Para mais de uma cota, escreva o número depois da vírgula.<textarea id="novos" rows="3" placeholder="Maria&#10;João e Ana, 2"></textarea></label><div class="row" style="margin-top:10px"><button class="go">Adicionar</button><button type="button" data-a="lembrar">Copiar lembrete para o grupo</button></div></form></section>
  <section><h2>Regras do bolão</h2><div class="f3" style="margin-top:12px"><label>Nome<input id="r-nome" data-c="cfg" data-v="nome" value="${esc(cfg.nome)}"></label><label>Valor da cota (R$)<input id="r-cota" type="number" min="1" step="any" data-c="cfg" data-v="cota" value="${+cfg.cota}"></label><label>Números por pessoa<input id="r-max" type="number" min="1" max="20" data-c="cfg" data-v="max" value="${+cfg.max}"></label></div></section>
- <section><h2>Gerar os jogos</h2><p class="soft">Números mais votados entram em mais jogos e nenhum jogo se repete. Gastando o mesmo valor, a chance de sena é igual nos três formatos. Muda a quantidade de jogos para registrar.</p>
- <div class="opt">${[['misto','Misto'],['grandes','Poucos e grandes'],['simples','Só jogos simples']].map(([k,t])=>{const m=montar(k,total());return`<button data-a="preset" data-v="${k}" aria-pressed="${preset===k}">${t}<span>${pl(qtd(m),'jogo')}, ${rs(custoC(m))}</span></button>`}).join('')}</div>
+ <section><h2>Gerar os jogos</h2><p class="soft">Números mais votados entram em mais jogos, sem repetir jogo e evitando combinações populares. A chance de sena é igual nos três formatos. Mudam a chance de quadra e a quantidade de jogos para registrar.</p>
+ <div class="opt">${[['misto','Misto'],['grandes','Poucos e grandes'],['simples','Só jogos simples']].map(([k,t])=>{const m=montar(k,total());return`<button data-a="preset" data-v="${k}" aria-pressed="${preset===k}">${t}<span>${pl(qtd(m),'jogo')}, ${rs(custoC(m))}. Quadra ou mais: cerca de ${pct(chanceQ(m))}</span></button>`}).join('')}</div>
  <div class="f3">${[6,7,8,9,10].map(n=>`<label>${n} números (${rs(custo(n))})<input id="q${n}" type="number" min="0" max="999" data-c="comp" data-v="${n}" value="${comp[n]}"></label>`).join('')}</div>
  <div class="sum"><strong>${pl(qtd(comp),'jogo')}, ${rs(cc)} de ${rs(total())}.</strong> ${cc>total()?`Passou ${rs(cc-total())} do arrecadado.`:`Sobram ${rs(total()-cc)}.`} ${np<6?`A família escolheu ${pl(np,'número')} até agora; preciso de pelo menos 6.`:qtd(comp)&&!(cc>total())?`Chance de sena: 1 em ${Math.round(50063860/(cc/6)).toLocaleString('pt-BR')}.`:''}</div>
  <div class="row"><button class="go" data-a="gerar" ${ruim?'disabled':''}>${arm==='gerar'?'Confirmar e substituir os jogos':cfg.jogos.length?'Gerar de novo':'Fechar palpites e gerar'}</button>${cfg.fechado?`<button data-a="reabrir">${arm==='reabrir'?'Confirmar e apagar os jogos':'Reabrir palpites'}</button>`:''}</div></section>
@@ -153,7 +176,7 @@ function rateio(){let s=premio.replace(/[^\d.,]/g,'');s=s.includes(',')?s.replac
 function volante(){const p=ps.find(x=>x.id===sel);if(!p)return $('dlg').close();
  $('dlg').innerHTML=`<h2 id="dt">${esc(p.nome)}</h2><p class="soft">${pick.length} de ${cfg.max} números marcados</p><div class="vol">${N60.map(n=>`<button id="k${n}" data-a="marca" data-v="${n}" aria-pressed="${pick.includes(n)}" class="${pick.includes(n)?'on':''}">${dd(n)}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="salvar" ${pick.length||p.nums?.length?'':'disabled'}>Salvar números</button><button data-a="surpresa">Surpresinha</button><button data-a="fechar">Cancelar</button></div>`}
-function render(){const foco=document.activeElement?.id,rasc={};['novos','bkp','senha'].forEach(i=>{if($(i))rasc[i]=$(i).value});
+function render(){const foco=document.activeElement?.id,rasc={},ab=[...document.querySelectorAll('details[open]')].map(d=>d.id);['novos','bkp','senha'].forEach(i=>{if($(i))rasc[i]=$(i).value});
  $('nome').textContent=cfg.nome;document.title=cfg.nome;const v=votos(),h=FIM-Date.now(),dias=Math.floor(h/864e5);
  $('sub').textContent=h>0?`Mega da Virada 2026. Apostas até 31 de dezembro, às 22h${dias>0?` (${dias===1?'falta 1 dia':`faltam ${dias} dias`})`:' (é hoje!)'}.`:'Mega da Virada 2026. Apostas encerradas.';
  $('figs').innerHTML=[[rs(total()),'no bolão'],[ps.length,'participantes'],[`${ps.filter(p=>p.nums?.length).length}/${ps.length}`,'já escolheram']].map(a=>`<div><span class="big">${a[0]}</span>${a[1]}</div>`).join('');
@@ -161,7 +184,7 @@ function render(){const foco=document.activeElement?.id,rasc={};['novos','bkp','
  $('heat').innerHTML=N60.map(n=>`<span class="${v[n]?'on':''}">${dd(n)}${v[n]>1?`<i>${v[n]}×</i>`:''}</span>`).join('');
  $('nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button id="t-${k}" data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}>${t}</button>`).join('');
  $('app').innerHTML=(db?.local?'<p class="note">Banco ainda não conectado: por enquanto tudo fica salvo só neste aparelho.</p>':'')+T[tab]();
- for(const i in rasc)if($(i))$(i).value=rasc[i];if(foco&&$(foco)&&!$('dlg').open)$(foco).focus({preventScroll:true})}
+ for(const i in rasc)if($(i))$(i).value=rasc[i];ab.forEach(i=>{if($(i))$(i).open=true});if(foco&&$(foco)&&!$('dlg').open)$(foco).focus({preventScroll:true})}
 function porta(){$('app').innerHTML=`<section><h2>${erro==='codigo'?'Digite o código da família':'Não consegui abrir o bolão'}</h2><p class="soft">${erro==='codigo'?'Quem organiza manda o código no grupo.':'Confira a internet e tente de novo.'}</p>${erro==='codigo'?'<form data-f="codigo" class="row" style="max-width:420px"><input id="codigo" aria-label="Código da família" style="flex:1"><button class="go">Entrar</button></form>':'<button data-a="tentar">Tentar de novo</button>'}</section>`}
 
 // ---------- acoes ----------
