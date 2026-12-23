@@ -54,6 +54,8 @@ main{padding-block:28px 64px}section{margin-bottom:40px}section>h2{margin-bottom
 .note{background:var(--tint);padding:10px 14px;border-radius:6px;margin-bottom:20px}
 dialog{border:0;border-radius:10px;padding:18px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04150cbb}
 dialog .vol{gap:5px;margin-block:14px}@media(max-width:480px){dialog .vol{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.pq{display:flex;gap:12px;justify-content:space-between;align-items:center;border-top:1.5px solid var(--line);padding:12px 0}.pq div div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:6px}.pq button{flex:none}
+.bloco{background:var(--tint);border-radius:8px;padding:16px;margin-block:16px 22px}.bloco .n{margin-block:10px;gap:6px}.bloco .n button{background:var(--pen);border:0;color:light-dark(#fff,#07102e);min-width:44px;padding:6px;font:700 19px/1 "Barlow Condensed",sans-serif}.bloco input,.bloco textarea{background:var(--bg)}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;align-items:start;margin-bottom:22px}
 .tips details{background:var(--tint);border-radius:6px}.tips summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}.tips details>div{padding:0 14px 14px;font-size:15px}
 .tips table{width:100%;border-collapse:collapse;margin-top:8px}.tips td,.tips th{text-align:left;padding:6px 6px 6px 0;border-top:1.5px solid var(--line);font-weight:400}.tips th{color:var(--soft);border:0;font-size:14px}
@@ -72,8 +74,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
  pl=(n,s,p)=>n+' '+(n===1?s:p||s+'s'),C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)},
  custo=n=>6*C(n,6),TAM=[10,9,8,7,6],FIM=Date.UTC(2027,0,1,1),N60=Array.from({length:60},(_,i)=>i+1),
  mem={get(k){try{return localStorage.getItem('bolao-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('bolao-'+k,v)}catch{}}};
-const BASE={nome:'Bolão do Bilhão 2026',cota:50,max:6,fechado:false,jogos:[],feitos:[],sorteio:[]};
-let db,adm=false,cfg={...BASE},ps=[],tab='palpites',sel=null,pick=[],comp=null,preset='misto',draw=null,arm='',premio='',erro='';
+const BASE={nome:'Bolão do Bilhão 2026',cota:50,max:6,fechado:false,jogos:[],feitos:[],sorteio:[],bloco:[],nota:''};
+let db,adm=false,cfg={...BASE},ps=[],tab='palpites',sel=null,pick=[],comp=null,preset='misto',draw=null,arm='',minimo=2,premio='',erro='';
 
 // ---------- onde os dados ficam ----------
 const dividir=o=>({cfg:o.config||{},ps:Object.entries(o).filter(([k])=>k!=='config').map(([id,d])=>({...d,id}))});
@@ -142,6 +144,16 @@ function passado(){const J=cfg.jogos,nos=J.length?J.map((g,i)=>({g,n:'Jogo '+(i+
  const nome=['','','','','quadra','quina','sena'];
  return`<section><h2>E se fosse nas Viradas passadas?</h2><p class="soft">${J.length?'Testamos os jogos do bolão':'Enquanto os jogos não saem, testamos o palpite de cada um'} nos ${R.length} sorteios desde 2009. ${top>3?`O melhor resultado seria uma ${nome[top]} em ${m.map(x=>x.a).join(', ')}.`:`O máximo seria ${pl(top,'acerto')}, sem prêmio.`} É só brincadeira: sorteio passado não diz nada sobre o próximo.</p>
  ${R.map(x=>`<div class="y"><span class="big">${x.a}</span>${bolas(x.s,x.k?x.q[0].g:[])}<span>${x.k?`<strong>${pl(x.k,'acerto')}${x.k>3?` (${nome[x.k]})`:''}</strong> <span class="soft">${esc(x.q[0].n)}${x.q.length>1?` e mais ${x.q.length-1}`:''}</span>`:'<span class="soft">Nenhum acerto</span>'}</span></div>`).join('')}</section>`}
+// Quem acertou `minimo` ou mais numa mesma Virada passada, com os numeros certos de cada ano
+function quentes(){return ps.map(p=>({p,h:Object.entries(VIRADAS).map(([a,s])=>({a,n:(p.nums||[]).filter(x=>s.includes(x))})).filter(x=>x.n.length>=minimo).sort((x,y)=>y.n.length-x.n.length||y.a-x.a)})).filter(x=>x.h.length).sort((x,y)=>y.h[0].n.length-x.h[0].n.length||y.h.length-x.h.length)}
+const certos=q=>[...new Set(q.h.flatMap(x=>x.n))].sort((a,b)=>a-b);
+function bloquinho(){const Q=quentes(),B=cfg.bloco;
+ return`<section><h2>Bloquinho da sorte</h2><p class="soft">Os números de quem mais acertou nas Viradas passadas. Só aparece aqui, para quem organiza.</p>
+ <div class="bloco"><h3>${B.length?pl(B.length,'número anotado','números anotados'):'Nada anotado ainda'}</h3>${B.length?`<span class="n">${B.map(n=>`<button data-a="riscar" data-v="${n}" aria-label="Tirar o ${n}">${dd(n)}</button>`).join('')}</span><p class="soft" style="font-size:14px;margin-bottom:12px">Toque em um número para tirar.</p>`:'<p class="soft" style="margin-block:6px 12px">Toque em Anotar ao lado de alguém ou digite os números.</p>'}
+ <form data-f="anotar" class="row"><input id="maisnums" inputmode="numeric" aria-label="Anotar números" placeholder="Ex.: 07 22 41" style="flex:1 1 150px"><button>Anotar</button>${B.length?`<button type="button" class="x" data-a="limpar">${arm==='limpar'?'Confirmar':'Limpar'}</button>`:''}</form>
+ <label class="fl" style="margin-top:14px">Observações<textarea id="nota" rows="3" data-c="nota" placeholder="Escreva o que quiser. Salva quando você sai do campo.">${esc(cfg.nota)}</textarea></label></div>
+ <div class="row" style="margin-bottom:12px"><h3 style="flex:1 1 200px">Quem está pé-quente</h3>${[2,3].map(n=>`<button data-a="minimo" data-v="${n}" aria-pressed="${minimo===n}" class="${minimo===n?'go':''}">${n} ou mais acertos</button>`).join('')}</div>
+ ${Q.map(q=>{const c=certos(q),ja=c.every(n=>B.includes(n));return`<div class="pq"><div><strong>${esc(q.p.nome)}</strong>${q.h.map(x=>`<div>${bolas(x.n,x.n)}<span class="soft">${x.n.length} em ${x.a}</span></div>`).join('')}</div><button data-a="anotar" data-v="${esc(q.p.id)}" ${ja?'disabled':''}>${ja?'Anotado':'Anotar'}</button></div>`}).join('')||`<p class="soft">Ninguém com ${minimo} ou mais acertos por enquanto.</p>`}</section>`}
 const T={
 palpites(){const f=ps.filter(p=>!p.nums?.length).length;
  return`<section><h2>${cfg.fechado?'Palpites fechados':'Toque no seu nome e marque seus números'}</h2><p class="soft">${!ps.length?'Ninguém cadastrado ainda. Comece pela aba Organizar.':cfg.fechado?'Os jogos já foram gerados.':f?`Até ${cfg.max} números por participante. ${f===1?'Falta 1 pessoa':`Faltam ${f} pessoas`}.`:'Todo mundo já escolheu.'}</p>
@@ -165,6 +177,7 @@ organizar(){if(!adm)return`<section><h2>Área de quem organiza</h2><p class="sof
  ${ps.map(p=>`<div class="adm"><input id="n-${esc(p.id)}" data-c="nome" data-v="${esc(p.id)}" value="${esc(p.nome)}" aria-label="Nome"><input id="c-${esc(p.id)}" type="number" min="1" max="99" data-c="cotas" data-v="${esc(p.id)}" value="${+p.cotas}" aria-label="Cotas de ${esc(p.nome)}"><label><input type="checkbox" id="g-${esc(p.id)}" data-c="pago" data-v="${esc(p.id)}" ${p.pago?'checked':''}>Pagou</label><button class="x" data-a="tirar" data-v="${esc(p.id)}">${arm===p.id?'Confirmar':'Remover'}</button></div>`).join('')}
  <form data-f="add" style="margin-top:18px"><label class="fl">Adicionar pessoas, uma por linha. Para mais de uma cota, escreva o número depois da vírgula.<textarea id="novos" rows="3" placeholder="Maria&#10;João e Ana, 2"></textarea></label><div class="row" style="margin-top:10px"><button class="go">Adicionar</button><button type="button" data-a="lembrar">Copiar lembrete para o grupo</button></div></form></section>
  <section><h2>Regras do bolão</h2><div class="f3" style="margin-top:12px"><label>Nome<input id="r-nome" data-c="cfg" data-v="nome" value="${esc(cfg.nome)}"></label><label>Valor da cota (R$)<input id="r-cota" type="number" min="1" step="any" data-c="cfg" data-v="cota" value="${+cfg.cota}"></label><label>Números por pessoa<input id="r-max" type="number" min="1" max="20" data-c="cfg" data-v="max" value="${+cfg.max}"></label></div></section>
+ ${bloquinho()}
  <section><h2>Gerar os jogos</h2><p class="soft">Números mais votados entram em mais jogos, sem repetir jogo e evitando combinações populares. A chance de sena é igual nos três formatos. Mudam a chance de quadra e a quantidade de jogos para registrar.</p>
  <div class="opt">${[['misto','Misto'],['grandes','Poucos e grandes'],['simples','Só jogos simples']].map(([k,t])=>{const m=montar(k,total());return`<button data-a="preset" data-v="${k}" aria-pressed="${preset===k}">${t}<span>${pl(qtd(m),'jogo')}, ${rs(custoC(m))}. Quadra ou mais: cerca de ${pct(chanceQ(m))}</span></button>`}).join('')}</div>
  <div class="f3">${[6,7,8,9,10].map(n=>`<label>${n} números (${rs(custo(n))})<input id="q${n}" type="number" min="0" max="999" data-c="comp" data-v="${n}" value="${comp[n]}"></label>`).join('')}</div>
@@ -176,7 +189,7 @@ function rateio(){let s=premio.replace(/[^\d.,]/g,'');s=s.includes(',')?s.replac
 function volante(){const p=ps.find(x=>x.id===sel);if(!p)return $('dlg').close();
  $('dlg').innerHTML=`<h2 id="dt">${esc(p.nome)}</h2><p class="soft">${pick.length} de ${cfg.max} números marcados</p><div class="vol">${N60.map(n=>`<button id="k${n}" data-a="marca" data-v="${n}" aria-pressed="${pick.includes(n)}" class="${pick.includes(n)?'on':''}">${dd(n)}</button>`).join('')}</div>
  <div class="row"><button class="go" data-a="salvar" ${pick.length||p.nums?.length?'':'disabled'}>Salvar números</button><button data-a="surpresa">Surpresinha</button><button data-a="fechar">Cancelar</button></div>`}
-function render(){const foco=document.activeElement?.id,rasc={},ab=[...document.querySelectorAll('details[open]')].map(d=>d.id);['novos','bkp','senha'].forEach(i=>{if($(i))rasc[i]=$(i).value});
+function render(){const foco=document.activeElement?.id,rasc={},ab=[...document.querySelectorAll('details[open]')].map(d=>d.id);['novos','bkp','senha','maisnums'].forEach(i=>{if($(i))rasc[i]=$(i).value});
  $('nome').textContent=cfg.nome;document.title=cfg.nome;const v=votos(),h=FIM-Date.now(),dias=Math.floor(h/864e5);
  $('sub').textContent=h>0?`Mega da Virada 2026. Apostas até 31 de dezembro, às 22h${dias>0?` (${dias===1?'falta 1 dia':`faltam ${dias} dias`})`:' (é hoje!)'}.`:'Mega da Virada 2026. Apostas encerradas.';
  $('figs').innerHTML=[[rs(total()),'no bolão'],[ps.length,'participantes'],[`${ps.filter(p=>p.nums?.length).length}/${ps.length}`,'já escolheram']].map(a=>`<div><span class="big">${a[0]}</span>${a[1]}</div>`).join('');
@@ -208,17 +221,24 @@ const A={
  sorteado(v){v=+v;const d=[...(draw||cfg.sorteio)];draw=d.includes(v)?d.filter(n=>n!==v):d.length<6?[...d,v]:d;render()},
  corrigir(){draw=[...cfg.sorteio];render()},
  conferir(){const d=[...(draw||cfg.sorteio)].sort((a,b)=>a-b);salvar(()=>db.por('config',{sorteio:d})).then(ok=>{if(ok){draw=null;render()}})},
+ minimo(v){minimo=+v;render()},
+ anotar(v){const q=quentes().find(x=>x.p.id===v);if(q)juntar(certos(q))},
+ riscar(v){salvar(()=>db.por('config',{bloco:cfg.bloco.filter(n=>n!==+v)}))},
+ limpar(){if(armado('limpar'))salvar(()=>db.por('config',{bloco:[]}),'Números apagados do bloquinho.')},
  bkp(){copiar(JSON.stringify({config:cfg,...Object.fromEntries(ps.map(({id,...d})=>[id,d]))}))},
  restaurar(){let o;try{o=JSON.parse($('bkp').value);if(!o.config||Object.entries(o).some(([k,d])=>k!=='config'&&!d.nome))throw 0}catch{return toast('Cole uma cópia feita nesta página.')}
   if(armado('restaurar'))salvar(async()=>{for(const p of ps)if(!o[p.id])await db.por(p.id,null);for(const k in o)await db.por(k,o[k]);comp=null},'Dados restaurados.').then(ok=>{if(ok)$('bkp').value=''})},
  tentar:iniciar};
+const juntar=l=>salvar(()=>db.por('config',{bloco:[...new Set([...cfg.bloco,...l])].sort((a,b)=>a-b)}),'Anotado no bloquinho.');
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const F={
+ async anotar(){const t=$('maisnums').value,l=(t.match(/\d+/g)||[]).map(Number);if(!l.length)return;if(l.some(n=>n<1||n>60))return toast('Use só números de 1 a 60.');if(await juntar(l))$('maisnums').value=''},
  async add(){const l=$('novos').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)[,;]\s*(\d{1,2})\s*$/);return{nome:(m?m[1]:s).trim(),cotas:Math.max(1,m?+m[2]:1)}}).filter(x=>x.nome);
   if(!l.length)return;const o=Math.max(0,...ps.map(p=>p.ordem||0));comp=null;if(await salvar(async()=>{for(let i=0;i<l.length;i++)await db.por(uid(),{...l[i],pago:false,nums:[],ordem:o+i+1})},pl(l.length,'pessoa adicionada','pessoas adicionadas')+'.'))$('novos').value=''},
  async senha(){const s=$('senha').value;$('senha').value='';try{await db.entrar(s);adm=true}catch(e){return falha(e)}render()},
  codigo(){db.codigo($('codigo').value.trim());iniciar()}};
 const Ch={
+ nota:(v,e)=>{const t=e.value;salvar(()=>db.por('config',{nota:t}),'Observação salva.').then(ok=>{if(!ok&&$('nota'))$('nota').value=t})},
  nome:(v,e)=>e.value.trim()?salvar(()=>db.por(v,{nome:e.value.trim()})):render(),
  cotas:(v,e)=>{comp=null;const n=Math.min(99,Math.max(1,Math.round(+e.value)||1));salvar(()=>db.por(v,{cotas:n}))},
  pago:(v,e)=>salvar(()=>db.por(v,{pago:e.checked})),
